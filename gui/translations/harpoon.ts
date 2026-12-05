@@ -780,7 +780,7 @@
     </message>
     <message>
         <location filename="../qml/pages/AppSettingsPage.qml" line="338"/>
-        <source>Keep only %1 packages, or noarch if there are none</source>
+        <source>Keep %1 packages and other packages built for any device (noarch)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

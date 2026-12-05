@@ -10,8 +10,10 @@ namespace Harpoon {
 // Replaces ObtainX's APK/ABI filtering with RPM rules. Steps, in order:
 //  1. keep installable RPMs: *.rpm, but not *.src.rpm or -debuginfo/-debugsource
 //  2. assetFilterRegEx (matched against name or URL), optionally inverted
-//  3. autoAssetFilterByArch (default on): keep the device arch; if none, keep
-//     noarch; if no asset declares a recognised arch, keep everything
+//  3. autoAssetFilterByArch (default on): keep the device arch, plus noarch
+//     packages with other package names (an app's companions); if there is no
+//     device-arch asset, keep noarch; if no asset declares a recognised arch,
+//     keep everything
 //  4. preferSfosVersionTag (default on): when several remain and names carry
 //     "sfosX.Y" tags, keep the highest tag not newer than the device OS
 //

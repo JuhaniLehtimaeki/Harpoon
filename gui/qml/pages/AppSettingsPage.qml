@@ -335,7 +335,7 @@ Page {
                 SettingSwitch {
                     appId: page.appId; key: "autoAssetFilterByArch"; values: page._values; defaultValue: true
                     text: qsTr("Pick packages for this device")
-                    description: qsTr("Keep only %1 packages, or noarch if there are none").arg(harpoon.deviceArch)
+                    description: qsTr("Keep %1 packages and other packages built for any device (noarch)").arg(harpoon.deviceArch)
                 }
                 SettingSwitch {
                     appId: page.appId; key: "preferSfosVersionTag"; values: page._values; defaultValue: true

@@ -3,6 +3,7 @@
 #include "version/rpmversion.h"
 
 #include <QRegularExpression>
+#include <QSet>
 
 namespace Harpoon {
 
@@ -13,6 +14,18 @@ const QStringList &knownArches()
     static const QStringList arches = {QStringLiteral("aarch64"), QStringLiteral("armv7hl"), QStringLiteral("i486"),
                                        QStringLiteral("x86_64"), QStringLiteral("noarch")};
     return arches;
+}
+
+// The package name in a standard RPM file name, "name-version-release.arch.rpm"
+// ("harbour-foo-daemon-1.0-1.aarch64.rpm" -> "harbour-foo-daemon"); empty for
+// other names.
+QString rpmNameOf(const QString &assetName)
+{
+    static const QRegularExpression pattern(
+        QStringLiteral("^(.+)-[^-]+-[^-]+\\.(aarch64|armv7hl|armv7l|armv7tnhl|i486|i586|i686|x86_64|noarch)"
+                       "(?:[-_.][^/]*)?\\.rpm$"));
+    const auto m = pattern.match(assetName);
+    return m.hasMatch() ? m.captured(1) : QString();
 }
 
 } // namespace
@@ -94,9 +107,25 @@ Result<QList<Asset>> filterAssets(const QList<Asset> &assets, const AppSettings 
             else if (arch == QLatin1String("noarch"))
                 noarch << asset;
         }
-        if (!native.isEmpty())
-            out = native;
-        else if (!noarch.isEmpty())
+        if (!native.isEmpty()) {
+            // A noarch package fits every device. Keep the ones that are not
+            // another build of a native package, so that a release's packages
+            // install together (harbour-foo.noarch with harbour-foo-daemon.aarch64,
+            // or app.aarch64 with app-data.noarch), while a native build still wins
+            // over a noarch build of the same package.
+            QSet<QString> nativeNames;
+            for (const Asset &asset : native)
+                nativeNames.insert(rpmNameOf(asset.name));
+            QList<Asset> kept;
+            for (const Asset &asset : out) {
+                const QString arch = rpmArchOf(asset.name);
+                const QString name = rpmNameOf(asset.name);
+                if (arch == device.arch
+                    || (arch == QLatin1String("noarch") && !name.isEmpty() && !nativeNames.contains(name)))
+                    kept << asset;
+            }
+            out = kept;
+        } else if (!noarch.isEmpty())
             out = noarch;
         else if (anyKnownArch)
             out.clear(); // packages exist, just not for this device
