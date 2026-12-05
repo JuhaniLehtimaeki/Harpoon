@@ -308,14 +308,9 @@ private slots:
     {
         serveRelease(QStringLiteral("v2.0"), {QStringLiteral("tool-data-2.0-noarch"), QStringLiteral("tool-2.0-aarch64")});
         const App app = checkedApp();
-        // Arch filter keeps native packages only when any exist; the user
-        // includes noarch subpackages by disabling it.
-        QCOMPARE(app.latestAssets.size(), 1);
-        App all = app;
-        all.settings.set(Keys::autoAssetFilterByArch, false);
-        all = checkedApp(all);
-        QCOMPARE(all.latestAssets.size(), 2);
-        const auto r = install(all);
+        // The arch filter keeps a noarch subpackage next to the native app.
+        QCOMPARE(app.latestAssets.size(), 2);
+        const auto r = install(app);
         QVERIFY2(r.ok(), qPrintable(r.error.message));
         QCOMPARE(r.value.app.id, QStringLiteral("tool"));
         QCOMPARE(m_backend->installs.size(), 1);

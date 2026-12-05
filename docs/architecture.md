@@ -117,7 +117,9 @@ public:
 
 ## Asset selection (replaces the APK/ABI filtering)
 1. Keep only assets matching `\.rpm$`, plus the user's `assetFilterRegEx`.
-2. **Arch:** keep `.<deviceArch>.rpm`. If none match, keep `.noarch.rpm`. Exclude
+2. **Arch:** keep `.<deviceArch>.rpm`, plus `.noarch.rpm` packages whose package name has no
+   `.<deviceArch>.rpm` (companions such as an app's data or daemon). If none match, keep
+   `.noarch.rpm`. Exclude
    `-debuginfo` / `-debugsource` / `.src.rpm` by default.
 3. **SFOS tag** (optional): prefer assets whose name contains the matching tag. Matching
    means the highest `sfosX.Y` that is ≤ the device's VERSION_ID.
