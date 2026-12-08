@@ -37,6 +37,9 @@ public:
     Result<RpmInfo> inspectFile(const QString &path) const;
     // rpm -qpl on a package file: the paths it installs.
     Result<QStringList> filesOf(const QString &path) const;
+    // rpm -qpR on a package file: the names of the packages it requires
+    // (capabilities such as "libc.so.6()(64bit)", files and rpmlib(...) left out).
+    Result<QStringList> requiresOf(const QString &path) const;
 
     // rpm -q on the installed database. Returns an empty list when the package
     // is not installed; several entries when multiple versions are installed.

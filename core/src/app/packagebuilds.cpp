@@ -130,8 +130,30 @@ QList<BuildChoice> buildChoices(const QList<Asset> &assets, QString *packageName
         } else if (!own.at(i).isEmpty()) {
             c.filter = wordsPattern(own.at(i).values(), sameNames);
         } else {
-            // Told apart only by numbers: this exact file.
-            c.filter = QStringLiteral("^%1$").arg(QRegularExpression::escape(sameNames ? group.at(i).url : group.at(i).name));
+            // Told apart only by numbers. Leave out the other builds, those of
+            // the release's other packages too (the CLI and the GUI of one
+            // beta each come in two builds): the builds with another release
+            // number than this one. The release's other packages stay.
+            QStringList leaveOut;
+            const QString mine = parseRpmFileName(group.at(i).name).evr.release;
+            if (!sameNames && !mine.isEmpty()) {
+                for (auto it = byPackage.constBegin(); it != byPackage.constEnd(); ++it) {
+                    if (it.value().size() < 2)
+                        continue;
+                    for (const Asset &a : it.value()) {
+                        const QString release = parseRpmFileName(a.name).evr.release;
+                        if (!release.isEmpty() && release != mine)
+                            leaveOut << QRegularExpression::escape(a.name);
+                    }
+                }
+            }
+            if (!leaveOut.isEmpty()) {
+                c.filter = QStringLiteral("^(%1)$").arg(leaveOut.join(QLatin1Char('|')));
+                c.invert = true;
+            } else {
+                // This exact file.
+                c.filter = QStringLiteral("^%1$").arg(QRegularExpression::escape(sameNames ? group.at(i).url : group.at(i).name));
+            }
         }
         choices << c;
     }

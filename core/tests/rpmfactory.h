@@ -16,7 +16,8 @@ public:
     // Returns the path of the built package, or an empty string on failure.
     // files: empty files the package installs, e.g. a .desktop file.
     QString build(const QString &name, const QString &version, const QString &release, const QString &arch,
-                  const QString &vendor = QStringLiteral("chum"), int epoch = 0, const QStringList &files = {})
+                  const QString &vendor = QStringLiteral("chum"), int epoch = 0, const QStringList &files = {},
+                  const QStringList &requirements = {})
     {
         const QString top = m_dir.path() + QStringLiteral("/top-") + QString::number(m_counter++);
         QDir().mkpath(top);
@@ -29,6 +30,8 @@ public:
             text += "Vendor: " + vendor.toUtf8() + "\n";
         if (epoch > 0)
             text += "Epoch: " + QByteArray::number(epoch) + "\n";
+        for (const QString &r : requirements)
+            text += "Requires: " + r.toUtf8() + "\n";
         if (arch == QLatin1String("noarch"))
             text += "BuildArch: noarch\n";
         text += "%description\nTest\n%install\n";

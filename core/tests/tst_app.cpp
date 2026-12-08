@@ -127,6 +127,42 @@ private slots:
         QVERIFY(Harpoon::buildChoices(assetsOf({files.first()})).isEmpty());
     }
 
+    void buildChoicesKeepTheOtherPackages()
+    {
+        // Issue #2: the CLI and the GUI of a release each come in two builds,
+        // told apart only by their release numbers; choosing one build must
+        // keep the same build of the other package.
+        const QStringList names{"rawfish-ir-cli-0.3.9-430.aarch64.rpm", "rawfish-ir-cli-0.3.9-452.aarch64.rpm",
+                                "rawfish-ir-gui-0.3.9-430.aarch64.rpm", "rawfish-ir-gui-0.3.9-452.aarch64.rpm"};
+        QList<Asset> assets;
+        for (const QString &n : names) {
+            Asset a;
+            a.name = n;
+            a.url = QStringLiteral("https://github.com/o/r/releases/download/v1/") + n;
+            assets << a;
+        }
+        const QList<BuildChoice> choices = Harpoon::buildChoices(assets);
+        QCOMPARE(choices.size(), 2);
+        DeviceInfo device;
+        device.arch = QStringLiteral("aarch64");
+        const QStringList wanted{"430", "452"};
+        for (int i = 0; i < choices.size(); ++i) {
+            QVariantMap values{{QString::fromLatin1(Keys::assetFilterRegEx), choices.at(i).filter}};
+            if (choices.at(i).invert)
+                values.insert(QString::fromLatin1(Keys::invertAssetFilter), true);
+            const auto kept = filterAssets(assets, AppSettings(values), device);
+            QVERIFY(kept.ok());
+            QStringList keptNames;
+            for (const Asset &a : kept.value)
+                keptNames << a.name;
+            keptNames.sort();
+            const QString number = choices.at(i).assetName.contains(QLatin1String("-430.")) ? wanted.at(0) : wanted.at(1);
+            QCOMPARE(keptNames, (QStringList{QStringLiteral("rawfish-ir-cli-0.3.9-%1.aarch64.rpm").arg(number),
+                                             QStringLiteral("rawfish-ir-gui-0.3.9-%1.aarch64.rpm").arg(number)}));
+            QVERIFY(Harpoon::buildChoices(kept.value).isEmpty());
+        }
+    }
+
     void releasePackageNotNewer()
     {
         // Issue #1: the release is newer by its tag, but its package was built

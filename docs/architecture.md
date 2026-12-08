@@ -121,6 +121,9 @@ public:
    `.<deviceArch>.rpm` (companions such as an app's data or daemon). If none match, keep
    `.noarch.rpm`. Exclude
    `-debuginfo` / `-debugsource` / `.src.rpm` by default.
+   The installer installs a release's packages together when each is named after the app or
+   its repository, or is one the app requires and the release ships (`harbour-steps` requires
+   `sensorlogd`): a new package, or an update of an installed one from the same vendor.
 3. **SFOS tag** (optional): prefer assets whose name contains the matching tag. Matching
    means the highest `sfosX.Y` that is ≤ the device's VERSION_ID.
 4. **Ties:** if more than one asset remains, ask the user and remember the choice

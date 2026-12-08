@@ -88,6 +88,24 @@ Result<QStringList> RpmInspector::filesOf(const QString &path) const
     return Result<QStringList>::success(files);
 }
 
+Result<QStringList> RpmInspector::requiresOf(const QString &path) const
+{
+    if (!QFileInfo(path).isFile())
+        return Result<QStringList>::failure(Error::make(Error::Package, QStringLiteral("File not found: %1").arg(path)));
+    const ProcessResult r = m_runner.run(QStringLiteral("rpm"), {QStringLiteral("-qpR"), QStringLiteral("--nosignature"),
+                                                                 QStringLiteral("--"), path});
+    if (!r.started || r.exitCode != 0)
+        return Result<QStringList>::failure(Error::make(
+            Error::Package, QStringLiteral("Could not list the requirements of %1").arg(QFileInfo(path).fileName())));
+    QStringList names;
+    for (const QByteArray &line : r.standardOutput.split('\n')) {
+        const QString name = QString::fromUtf8(line.trimmed()).section(QLatin1Char(' '), 0, 0);
+        if (isValidRpmName(name) && !names.contains(name))
+            names << name;
+    }
+    return Result<QStringList>::success(names);
+}
+
 namespace {
 
 // rpm reports "not installed" on stdout with exit code 1 (the count of

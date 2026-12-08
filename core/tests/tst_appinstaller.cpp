@@ -201,6 +201,17 @@ private slots:
                       m_factory.build(QStringLiteral("tool-ir-gui"), QStringLiteral("2.0"), QStringLiteral("1"),
                                       QStringLiteral("aarch64"), QStringLiteral("chum"), 0,
                                       {"/usr/bin/tool-ir-gui", "/usr/share/applications/tool-ir-gui.desktop"}));
+        // Issue #8: an app that requires a daemon the release ships, which is
+        // named after neither the app nor the repository.
+        m_rpms.insert(QStringLiteral("tool-needs-daemon-2.0-aarch64"),
+                      m_factory.build(QStringLiteral("tool"), QStringLiteral("2.0"), QStringLiteral("1"),
+                                      QStringLiteral("aarch64"), QStringLiteral("chum"), 0, {}, {"sensorlogd"}));
+        m_rpms.insert(QStringLiteral("sensorlogd-1.0-aarch64"),
+                      m_factory.build(QStringLiteral("sensorlogd"), QStringLiteral("1.0"), QStringLiteral("3"),
+                                      QStringLiteral("aarch64"), QStringLiteral("chum")));
+        m_rpms.insert(QStringLiteral("tool-needs-browser-2.0-aarch64"),
+                      m_factory.build(QStringLiteral("tool"), QStringLiteral("2.0"), QStringLiteral("1"),
+                                      QStringLiteral("aarch64"), QStringLiteral("chum"), 0, {}, {"sailfish-browser"}));
         for (const QString &p : m_rpms)
             QVERIFY(!p.isEmpty());
         m_device.arch = QStringLiteral("aarch64");
@@ -335,6 +346,39 @@ private slots:
         QVERIFY2(result.ok(), qPrintable(result.error.message));
         QCOMPARE(m_server->hits(QStringLiteral("/denied/") + name), 1);
         QCOMPARE(m_server->hits(QStringLiteral("/dl/") + name), 1);
+    }
+
+    void requiredCompanionInstallsWithTheApp()
+    {
+        serveRelease(QStringLiteral("v2.0"),
+                     {QStringLiteral("tool-needs-daemon-2.0-aarch64"), QStringLiteral("sensorlogd-1.0-aarch64")});
+        const App app = checkedApp();
+        QCOMPARE(app.latestAssets.size(), 2);
+        const auto r = install(app);
+        QVERIFY2(r.ok(), qPrintable(r.error.message));
+        QCOMPARE(r.value.app.id, QStringLiteral("tool"));
+        QCOMPARE(r.value.app.receipt.packageNames, (QStringList{"tool", "sensorlogd"}));
+        QVERIFY(m_db.installed.contains(QStringLiteral("sensorlogd")));
+
+        // The next release updates it too: the installed copy has the same vendor.
+        m_backend->installs.clear();
+        const auto again = install(r.value.app, [] { InstallOptions o; o.allowReinstall = true; return o; }());
+        QVERIFY2(again.ok(), qPrintable(again.error.message));
+    }
+
+    void aSystemPackageIsNotACompanionEvenWhenRequired()
+    {
+        // The release ships sailfish-browser, which the app requires, but the
+        // installed one comes from the system vendor.
+        m_db.installed.insert(QStringLiteral("sailfish-browser"), installedInfo(QStringLiteral("sailfish-browser"), QStringLiteral("1-1"),
+                                                                                  QStringLiteral("jolla")));
+        serveRelease(QStringLiteral("v2.0"),
+                     {QStringLiteral("tool-needs-browser-2.0-aarch64"), QStringLiteral("browser-99-noarch")});
+        const App app = checkedApp();
+        const auto r = install(app);
+        QVERIFY(!r.ok());
+        QVERIFY2(r.error.message.contains(QLatin1String("not part of")), qPrintable(r.error.message));
+        QCOMPARE(m_backend->installs.size(), 0);
     }
 
     void subpackagesInstallTogether()

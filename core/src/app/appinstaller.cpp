@@ -238,6 +238,16 @@ void AppInstaller::verifyAndInstall(std::shared_ptr<InstallJob> job)
     }
     const RpmInfo main = packages.at(mainIndex);
 
+    QStringList warnings;
+    // One rpm run for all the packages: each start costs on a phone.
+    QStringList packageNamesInRelease;
+    for (const RpmInfo &p : packages)
+        packageNamesInRelease << p.name;
+    const auto installedNow = m_inspector.installedPackages(packageNamesInRelease);
+    if (!installedNow.ok()) {
+        abort(Result<InstallResult>::failure(installedNow.error));
+        return;
+    }
     // Every other package must belong to the app: named after it
     // (harbour-foo-data for harbour-foo) or after its repository
     // (rawfish-ir-cli in RAWfish). A release must not be able to replace an
@@ -249,7 +259,17 @@ void AppInstaller::verifyAndInstall(std::shared_ptr<InstallJob> job)
         const bool namedAfterApp = p.name.startsWith(main.name + QLatin1Char('-'));
         const bool namedAfterRepo = !repoName.isEmpty()
                                     && p.name.startsWith(repoName + QLatin1Char('-'), Qt::CaseInsensitive);
+        // Or be one the app requires and the release ships (harbour-steps
+        // requires sensorlogd): a new package, or an update of one that came
+        // from the same vendor. A system package of the same name stays out.
+        bool requiredByApp = false;
         if (!namedAfterApp && !namedAfterRepo) {
+            const auto needs = m_inspector.requiresOf(job->files.at(mainIndex));
+            const auto found = installedNow.value.constFind(p.name);
+            requiredByApp = needs.ok() && needs.value.contains(p.name)
+                            && (found == installedNow.value.constEnd() || found.value().vendor == p.vendor);
+        }
+        if (!namedAfterApp && !namedAfterRepo && !requiredByApp) {
             abort(fail(Error::InvalidSetting,
                        QStringLiteral("The release also contains %1, which is not part of %2; set a package filter")
                            .arg(p.name, main.name)));
@@ -258,16 +278,6 @@ void AppInstaller::verifyAndInstall(std::shared_ptr<InstallJob> job)
         packageNames << p.name;
     }
 
-    QStringList warnings;
-    // One rpm run for all the packages: each start costs on a phone.
-    QStringList packageNamesInRelease;
-    for (const RpmInfo &p : packages)
-        packageNamesInRelease << p.name;
-    const auto installedNow = m_inspector.installedPackages(packageNamesInRelease);
-    if (!installedNow.ok()) {
-        abort(Result<InstallResult>::failure(installedNow.error));
-        return;
-    }
     for (const RpmInfo &p : packages) {
         const auto found = installedNow.value.constFind(p.name);
         if (found == installedNow.value.constEnd())
