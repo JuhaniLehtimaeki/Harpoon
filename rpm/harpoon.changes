@@ -1,3 +1,17 @@
+* Tue Dec 08 2026 Juhani Lehtimäki <juhani.lehtimaki@iki.fi> - 0.8.3-1
+- Packages that an app requires and its release ships, such as the
+  sensorlogd daemon of Steps, are installed with the app. Noarch
+  packages of a release (data, or an app with native add-ons) are kept
+  next to the device's own; thanks to NearlyYearly.
+- Choosing one of several builds that differ only by number keeps the
+  same build of the release's other packages.
+- An update that GitHub refuses with your access token (an organization
+  that restricts tokens) is tried again without it.
+- HTML and direct links to RPM files named name-version-release.arch.rpm
+  are compared by that version, not by a hash.
+- Tangled's new single-line artifact rows on tag pages are read; thanks
+  to jogubo.
+
 * Thu Nov 05 2026 Juhani Lehtimäki <juhani.lehtimaki@iki.fi> - 0.8.2-1
 - Apps published on Tangled (tangled.org) can be tracked: Harpoon reads
   the repository's tag feed and the tag pages for their RPM artifacts.
