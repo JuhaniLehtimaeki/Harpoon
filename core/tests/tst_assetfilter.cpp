@@ -108,6 +108,33 @@ private slots:
         QCOMPARE(names(filterAssets(in, AppSettings(), device("aarch64")).value), QStringList{"a-1-1.noarch.rpm"});
     }
 
+    void noarchCompanionsKeptWithNative()
+    {
+        // A noarch app with a native add-on: both install together.
+        const auto app = assets({"harbour-foo-1.0-1.noarch.rpm", "harbour-foo-daemon-1.0-1.aarch64.rpm",
+                                 "harbour-foo-daemon-1.0-1.armv7hl.rpm"});
+        QCOMPARE(names(filterAssets(app, AppSettings(), device("aarch64")).value),
+                 (QStringList{"harbour-foo-1.0-1.noarch.rpm", "harbour-foo-daemon-1.0-1.aarch64.rpm"}));
+        QCOMPARE(names(filterAssets(app, AppSettings(), device("armv7hl")).value),
+                 (QStringList{"harbour-foo-1.0-1.noarch.rpm", "harbour-foo-daemon-1.0-1.armv7hl.rpm"}));
+        QCOMPARE(names(filterAssets(app, AppSettings(), device("i486")).value),
+                 QStringList{"harbour-foo-1.0-1.noarch.rpm"});
+        // A native app with noarch data.
+        const auto data = assets({"app-2-1.aarch64.rpm", "app-data-2-1.noarch.rpm"});
+        QCOMPARE(names(filterAssets(data, AppSettings(), device("aarch64")).value),
+                 (QStringList{"app-2-1.aarch64.rpm", "app-data-2-1.noarch.rpm"}));
+    }
+
+    void nativeBuildWinsOverNoarchBuild()
+    {
+        // The same package as noarch and native: the native build only.
+        const auto in = assets({"a-1-1.noarch.rpm", "a-1-1.aarch64.rpm", "a-1-1_sfos5.0.noarch.rpm"});
+        QCOMPARE(names(filterAssets(in, AppSettings(), device("aarch64")).value), QStringList{"a-1-1.aarch64.rpm"});
+        // A noarch asset without a standard file name is not added either.
+        const auto odd = assets({"a-1-1.aarch64.rpm", "extras-noarch.rpm"});
+        QCOMPARE(names(filterAssets(odd, AppSettings(), device("aarch64")).value), QStringList{"a-1-1.aarch64.rpm"});
+    }
+
     void wrongArchOnlyGivesNothing()
     {
         const auto in = assets({"a-1-1.i486.rpm", "a-1-1.armv7hl.rpm"});

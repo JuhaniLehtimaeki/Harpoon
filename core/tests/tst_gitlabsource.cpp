@@ -180,12 +180,18 @@ private slots:
         const auto latest = latestFrom(gl, t, kProject, AppSettings(), "aarch64");
         QVERIFY2(latest.ok(), qPrintable(latest.error.message));
         QCOMPARE(latest.value.version, QStringLiteral("v1.2.0"));
-        QCOMPARE(latest.value.assets.size(), 1);
+        // The device's build, and the noarch data package that goes with it.
+        QCOMPARE(latest.value.assets.size(), 2);
         QCOMPARE(latest.value.assets.first().name, QStringLiteral("harbour-foo-1.2.0-1.aarch64.rpm"));
+        QCOMPARE(latest.value.assets.at(1).name, QStringLiteral("harbour-foo-data-1.2.0-1.noarch.rpm"));
 
         const auto armv7 = latestFrom(gl, t, kProject, AppSettings(), "armv7hl");
         QVERIFY2(armv7.ok(), qPrintable(armv7.error.message));
-        QCOMPARE(armv7.value.assets.first().name, QStringLiteral("harbour-foo-1.2.0-1.armv7hl.rpm"));
+        QStringList armv7Names;
+        for (const Asset &a : armv7.value.assets)
+            armv7Names << a.name;
+        armv7Names.sort();
+        QCOMPARE(armv7Names, (QStringList{"harbour-foo-1.2.0-1.armv7hl.rpm", "harbour-foo-data-1.2.0-1.noarch.rpm"}));
 
         AppSettings pre;
         pre.set(Keys::includePrereleases, true);

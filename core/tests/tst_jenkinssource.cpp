@@ -77,8 +77,10 @@ private slots:
         const auto latest = latestFrom(j, t, kJob, AppSettings(), "aarch64");
         QVERIFY2(latest.ok(), qPrintable(latest.error.message));
         QCOMPARE(latest.value.version, QStringLiteral("57"));
-        QCOMPARE(latest.value.assets.size(), 1);
+        // The device's build, and the noarch data package that goes with it.
+        QCOMPARE(latest.value.assets.size(), 2);
         QCOMPARE(latest.value.assets.first().name, QStringLiteral("harbour-foo-1.2.0-57.aarch64.rpm"));
+        QCOMPARE(latest.value.assets.at(1).name, QStringLiteral("harbour-foo-data-1.2.0-57.noarch.rpm"));
     }
 
     void errors()
