@@ -126,7 +126,7 @@ void AppInstaller::install(const App &app, const InstallOptions &options, Progre
     downloadNext(job);
 }
 
-void AppInstaller::downloadNext(std::shared_ptr<InstallJob> job)
+void AppInstaller::downloadNext(std::shared_ptr<InstallJob> job, bool withToken)
 {
     if (job->next >= job->app.latestAssets.size()) {
         verifyAndInstall(job);
@@ -143,8 +143,11 @@ void AppInstaller::downloadNext(std::shared_ptr<InstallJob> job)
     request.targetPath = m_downloadDir + QLatin1Char('/') + key + QLatin1Char('-') + safeName;
     request.expectedSize = asset.size;
     request.expectedSha256 = asset.sha256;
-    if (m_prepareDownload)
+    const DownloadRequest plain = request;
+    if (m_prepareDownload && withToken)
         m_prepareDownload(asset, request);
+    // Whether the access token (or anything else) was added to the request.
+    const bool prepared = request.url != plain.url || request.headers != plain.headers;
 
     const QString stage = QStringLiteral("Downloading %1").arg(asset.name);
     m_downloader.download(
@@ -153,7 +156,14 @@ void AppInstaller::downloadNext(std::shared_ptr<InstallJob> job)
             if (job->progress)
                 job->progress(stage, received, total);
         },
-        [this, job](const Result<QString> &path) {
+        [this, job, prepared](const Result<QString> &path) {
+            // A token that the owner's organization does not accept (or that
+            // has expired) must not block a public download: try once
+            // without it.
+            if (!path.ok() && prepared && (path.error.httpStatus == 401 || path.error.httpStatus == 403)) {
+                downloadNext(job, false);
+                return;
+            }
             if (!path.ok()) {
                 cleanUp(job->files);
                 job->done(Result<InstallResult>::failure(path.error));

@@ -304,6 +304,39 @@ private slots:
         QCOMPARE(ok.value.app.id, QStringLiteral("tool"));
     }
 
+    void downloadIsRetriedWithoutTheTokenWhenItIsRefused()
+    {
+        // Issue #14: an organization that does not accept the user's token
+        // answers 403 even for a public file; the plain download works.
+        serveRelease(QStringLiteral("v2.0"), {QStringLiteral("tool-2.0-aarch64")});
+        const App app = checkedApp();
+        QCOMPARE(app.latestAssets.size(), 1);
+        const QString name = app.latestAssets.first().name;
+        MiniHttpServer::Route denied;
+        denied.status = 403;
+        denied.body = "forbidden";
+        m_server->route(QStringLiteral("/denied/") + name, denied);
+
+        Downloader downloader;
+        RpmInspector inspector(m_db);
+        AppInstaller installer(downloader, inspector, *m_backend, m_downloads->path(), m_device);
+        const QString deniedUrl = m_server->url(QStringLiteral("/denied/") + name);
+        installer.setDownloadPreparer([deniedUrl](const Asset &, DownloadRequest &request) {
+            request.url = deniedUrl;
+            request.headers.append(qMakePair(QByteArray("Authorization"), QByteArray("Bearer token")));
+        });
+        Result<InstallResult> result;
+        bool done = false;
+        installer.install(app, InstallOptions(), nullptr, [&](const Result<InstallResult> &r) {
+            result = r;
+            done = true;
+        });
+        QVERIFY(QTest::qWaitFor([&]() { return done; }, 10000));
+        QVERIFY2(result.ok(), qPrintable(result.error.message));
+        QCOMPARE(m_server->hits(QStringLiteral("/denied/") + name), 1);
+        QCOMPARE(m_server->hits(QStringLiteral("/dl/") + name), 1);
+    }
+
     void subpackagesInstallTogether()
     {
         serveRelease(QStringLiteral("v2.0"), {QStringLiteral("tool-data-2.0-noarch"), QStringLiteral("tool-2.0-aarch64")});

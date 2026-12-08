@@ -193,7 +193,8 @@ private slots:
         QVERIFY2(r.error.ok(), qPrintable(r.error.message));
         QCOMPARE(r.releases.size(), 1);
         const Release &rel = r.releases.first();
-        QCOMPARE(rel.tag, shortSha256("5f2a-61b"));
+        // The version is in the file name (issue #16); the ETag only says the file exists.
+        QCOMPARE(rel.tag, QStringLiteral("1.10-1"));
         QCOMPARE(rel.pageUrl, kIndex);
         // The selected (last) link and its other-arch sibling.
         QCOMPARE(assetNames(rel), (QStringList{"harbour-foo-1.10-1.aarch64.rpm", "harbour-foo-1.10-1.armv7hl.rpm"}));
@@ -207,13 +208,27 @@ private slots:
 
     void etagMissingFallsBackToLinkHash()
     {
+        // A file name that is not an RPM name has no version to read.
         FakeTransport t;
-        t.respondFixture(kIndex, "html/index.html");
-        t.respond(kDir + "harbour-foo-1.10-1.armv7hl.rpm", withEtag(QByteArray(), 200));
-        HtmlSource html;
-        const FetchResult r = fetchFrom(html, t, kIndex);
+        const QString link = QStringLiteral("https://h.org/latest/app.rpm");
+        t.respond(link, withEtag(QByteArray(), 200));
+        DirectLinkSource direct;
+        const FetchResult r = fetchFrom(direct, t, link);
         QVERIFY(r.error.ok());
-        QCOMPARE(r.releases.first().tag, shortSha256((kDir + "harbour-foo-1.10-1.armv7hl.rpm").toUtf8()));
+        QCOMPARE(r.releases.first().tag, shortSha256(link.toUtf8()));
+    }
+
+    void rpmFileNameGivesTheVersionNotAHash()
+    {
+        // Issue #16: felis-sharp-caller-photo-1.0.0-4.noarch.rpm is newer than
+        // the installed 1.0.0-3, which a hash cannot say.
+        FakeTransport t;
+        const QString link = QStringLiteral("https://apps.example.org/patches/felis-sharp-caller-photo-1.0.0-4.noarch.rpm");
+        t.respond(link, withEtag("\"94d3cc0e12d6\""));
+        DirectLinkSource direct;
+        const FetchResult r = fetchFrom(direct, t, link);
+        QVERIFY2(r.error.ok(), qPrintable(r.error.message));
+        QCOMPARE(r.releases.first().tag, QStringLiteral("1.0.0-4"));
     }
 
     void linkHashSkipsTheProbe()
@@ -406,7 +421,7 @@ private slots:
         HtmlSource html;
         const auto latest = latestFrom(html, t, kIndex, AppSettings(), "aarch64");
         QVERIFY2(latest.ok(), qPrintable(latest.error.message));
-        QCOMPARE(latest.value.version, shortSha256("W/abc"));
+        QCOMPARE(latest.value.version, QStringLiteral("1.10-1"));
         QCOMPARE(latest.value.assets.first().name, QStringLiteral("harbour-foo-1.10-1.aarch64.rpm"));
     }
 

@@ -67,7 +67,7 @@ public:
                                 const QList<bool> &hasLauncher = QList<bool>());
 
 private:
-    void downloadNext(std::shared_ptr<InstallJob> job);
+    void downloadNext(std::shared_ptr<InstallJob> job, bool withToken = true);
     void verifyAndInstall(std::shared_ptr<InstallJob> job);
 
     Downloader &m_downloader;

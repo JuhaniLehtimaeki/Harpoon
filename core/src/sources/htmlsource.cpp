@@ -1,5 +1,6 @@
 #include "sources/htmlsource.h"
 
+#include "app/packagebuilds.h"
 #include "pipeline/assetfilter.h"
 #include "sources/sourceutil.h"
 #include "version/versioncompare.h"
@@ -360,7 +361,15 @@ void HtmlSource::finish(const QString &pageUrl, const QString &pageBody, const Q
     HttpRequest probe = pageRequest(selected.url, settings);
     probe.setHeader("Range", "bytes=0-0"); // only the headers are needed...
     probe.headersOnly = true;              // ...even when the server ignores Range
-    transport.get(probe, [this, release, selected, done](const HttpResponse &response) {
+    // A file named like an RPM ("name-version-release.arch.rpm") has its real
+    // version in its name; a hash of the ETag or link cannot be compared with
+    // what is installed. The probe still tells whether the file is there.
+    // A rolling "app-latest.aarch64.rpm" parses too ("harbour" "foo" "latest"):
+    // a version starts with a digit.
+    RpmFileName rpmName = parseRpmFileName(assetNameFor(selected));
+    if (!rpmName.evr.version.isEmpty() && !rpmName.evr.version.at(0).isDigit())
+        rpmName = RpmFileName();
+    transport.get(probe, [this, release, selected, rpmName, done](const HttpResponse &response) {
         FetchResult result;
         if (response.status < 200 || response.status >= 300) {
             result.error = httpErrorFor(response, displayName(), QStringLiteral("File not found: %1").arg(selected.url));
@@ -370,7 +379,8 @@ void HtmlSource::finish(const QString &pageUrl, const QString &pageBody, const Q
         QByteArray etag = response.header("etag");
         etag.replace('"', QByteArray());
         Release withVersion = release;
-        withVersion.tag = shortSha256(etag.isEmpty() ? selected.url.toUtf8() : etag);
+        withVersion.tag = rpmName.isValid() ? rpmName.evr.version + QLatin1Char('-') + rpmName.evr.release
+                                            : shortSha256(etag.isEmpty() ? selected.url.toUtf8() : etag);
         result.releases << withVersion;
         done(result);
     });
