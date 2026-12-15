@@ -50,6 +50,11 @@ public:
     // installedPackage() for many names with one rpm call; names that are not
     // installed (or not valid names) are absent from the result.
     Result<QHash<QString, RpmInfo>> installedPackages(const QStringList &names) const;
+    // rpm -q --provides, then --whatrequires: the installed packages that
+    // require the installed package name, by its name or by anything it
+    // provides (such as "libfoo.so.1()(64bit)"). Includes name itself when it
+    // requires its own capabilities.
+    Result<QStringList> requiredBy(const QString &name) const;
     // installedPackages() without blocking; see ProcessRunner::runAsync().
     void installedPackagesAsync(QObject *context, const QStringList &names,
                                 std::function<void(const Result<QHash<QString, RpmInfo>> &)> done) const;

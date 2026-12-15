@@ -203,6 +203,45 @@ void RpmInspector::installedPackagesAsync(QObject *context, const QStringList &n
                       [valid, done](const ProcessResult &r) { done(batchResult(r, valid)); });
 }
 
+Result<QStringList> RpmInspector::requiredBy(const QString &name) const
+{
+    if (!isValidRpmName(name))
+        return Result<QStringList>::success(QStringList());
+    const ProcessResult p = m_runner.run(QStringLiteral("rpm"),
+                                         {QStringLiteral("-q"), QStringLiteral("--provides"), QStringLiteral("--"), name});
+    if (!p.started)
+        return Result<QStringList>::failure(Error::make(Error::Package, QStringLiteral("Could not run rpm")));
+    const Error broken = databaseError(p);
+    if (!broken.ok())
+        return Result<QStringList>::failure(broken);
+    // "name = 1.0-1", "libfoo.so.1()(64bit)": the capability is the first
+    // word. Like names, nothing that rpm could read as an option or a macro.
+    QStringList capabilities{name};
+    if (p.exitCode == 0) {
+        for (const QByteArray &line : p.standardOutput.split('\n')) {
+            const QString capability = QString::fromUtf8(line.trimmed()).section(QLatin1Char(' '), 0, 0);
+            if (!capability.isEmpty() && !capability.startsWith(QLatin1Char('-'))
+                && !capability.contains(QLatin1Char('%')) && !capabilities.contains(capability))
+                capabilities << capability;
+        }
+    }
+    const ProcessResult r = m_runner.run(QStringLiteral("rpm"), QStringList{QStringLiteral("-q"), QStringLiteral("--qf"),
+                                                                             queryFormat(), QStringLiteral("--whatrequires"),
+                                                                             QStringLiteral("--")}
+                                                                     + capabilities);
+    if (!r.started)
+        return Result<QStringList>::failure(Error::make(Error::Package, QStringLiteral("Could not run rpm")));
+    const Error failed = databaseError(r);
+    if (!failed.ok())
+        return Result<QStringList>::failure(failed);
+    // Exit code 1 says only that some capability has no package requiring it.
+    QStringList names;
+    for (const RpmInfo &info : parse(r.standardOutput))
+        if (!names.contains(info.name))
+            names << info.name;
+    return Result<QStringList>::success(names);
+}
+
 Result<RpmInfo> RpmInspector::installedPackage(const QString &name) const
 {
     const auto all = queryInstalled(name);

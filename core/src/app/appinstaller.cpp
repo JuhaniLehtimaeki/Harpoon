@@ -364,10 +364,38 @@ void AppInstaller::uninstall(const App &app, std::function<void(const Error &)> 
         done(Error::make(Error::Package, QStringLiteral("%1 has never been installed by Harpoon").arg(app.name)));
         return;
     }
-    // Everything that was installed with the app, in one transaction.
-    QStringList names = app.receipt.packageNames;
-    if (!names.contains(app.id))
-        names.prepend(app.id);
+    // Everything that was installed with the app, in one transaction, except
+    // what another installed package still requires (a shared library that
+    // came with the app): PackageKit removes without dependencies, so it would
+    // refuse the whole transaction. Leaving one package out can make another
+    // needed, so repeat until nothing changes.
+    QStringList names{app.id};
+    QHash<QString, QStringList> requiredBy;
+    for (const QString &name : app.receipt.packageNames) {
+        if (names.contains(name))
+            continue;
+        // When rpm cannot tell, keep the package: removing it could fail.
+        const auto requirers = m_inspector.requiredBy(name);
+        if (!requirers.ok())
+            continue;
+        names << name;
+        requiredBy.insert(name, requirers.value);
+    }
+    bool changed = true;
+    while (changed) {
+        changed = false;
+        for (auto it = requiredBy.constBegin(); it != requiredBy.constEnd(); ++it) {
+            if (!names.contains(it.key()))
+                continue;
+            for (const QString &requirer : it.value()) {
+                if (!names.contains(requirer)) {
+                    names.removeOne(it.key());
+                    changed = true;
+                    break;
+                }
+            }
+        }
+    }
     m_backend.removePackages(names, done);
 }
 
