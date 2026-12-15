@@ -176,6 +176,30 @@ class TestAppInstaller : public QObject
         return i;
     }
 
+    // An app installed with packages it requires from its release.
+    App appWith(const QStringList &extras)
+    {
+        App app = App::fromUrl(QStringLiteral("https://github.com/me/tool"));
+        app.id = QStringLiteral("tool");
+        app.temporaryId = false;
+        app.receipt.packageNames = QStringList{QStringLiteral("tool")} + extras;
+        for (const QString &name : app.receipt.packageNames)
+            m_db.installed.insert(name, installedInfo(name, QStringLiteral("1.0-1")));
+        return app;
+    }
+
+    QStringList uninstalled(const App &app)
+    {
+        Downloader downloader;
+        RpmInspector inspector(m_db);
+        AppInstaller installer(downloader, inspector, *m_backend, m_downloads->path(), m_device);
+        Error e;
+        installer.uninstall(app, [&](const Error &err) { e = err; });
+        if (!e.ok())
+            qWarning() << e.message;
+        return m_backend->removals;
+    }
+
 private slots:
     void initTestCase()
     {
@@ -223,6 +247,8 @@ private slots:
         m_server.reset(new MiniHttpServer);
         m_downloads.reset(new QTemporaryDir);
         m_db.installed.clear();
+        m_db.provides.clear();
+        m_db.requirements.clear();
         m_backend.reset(new FakeBackend(m_db));
     }
 
@@ -564,6 +590,42 @@ private slots:
         installer.uninstall(app, [&](const Error &err) { e = err; });
         QVERIFY(e.ok());
         QCOMPARE(m_backend->removals, QStringList{"tool"});
+    }
+
+    void uninstallKeepsSharedPackages()
+    {
+        // Another app needs the library, by a capability it provides: the
+        // package manager would refuse to remove it, and with it the app.
+        const App app = appWith({QStringLiteral("libshared"), QStringLiteral("tool-data")});
+        m_db.provides.insert(QStringLiteral("libshared"), {QStringLiteral("libshared.so.1()(64bit)")});
+        m_db.requirements.insert(QStringLiteral("tool"), {QStringLiteral("libshared.so.1()(64bit)"), QStringLiteral("tool-data")});
+        m_db.installed.insert(QStringLiteral("other"), installedInfo(QStringLiteral("other"), QStringLiteral("1.0-1")));
+        m_db.requirements.insert(QStringLiteral("other"), {QStringLiteral("libshared.so.1()(64bit)")});
+        QCOMPARE(uninstalled(app), (QStringList{"tool", "tool-data"}));
+        QVERIFY(m_db.installed.contains(QStringLiteral("libshared")));
+    }
+
+    void uninstallRemovesUnneededPackages()
+    {
+        // Needed only by the app itself: removed with it.
+        const App app = appWith({QStringLiteral("libshared")});
+        m_db.provides.insert(QStringLiteral("libshared"), {QStringLiteral("libshared.so.1()(64bit)")});
+        m_db.requirements.insert(QStringLiteral("tool"), {QStringLiteral("libshared.so.1()(64bit)")});
+        QCOMPARE(uninstalled(app), (QStringList{"tool", "libshared"}));
+        QVERIFY(!m_db.installed.contains(QStringLiteral("libshared")));
+    }
+
+    void uninstallKeepsWhatAKeptPackageNeeds()
+    {
+        // libbase is needed only by libshared, which another app needs by name.
+        const App app = appWith({QStringLiteral("libbase"), QStringLiteral("libshared")});
+        m_db.requirements.insert(QStringLiteral("tool"), {QStringLiteral("libshared"), QStringLiteral("libbase")});
+        m_db.requirements.insert(QStringLiteral("libshared"), {QStringLiteral("libbase")});
+        m_db.installed.insert(QStringLiteral("other"), installedInfo(QStringLiteral("other"), QStringLiteral("1.0-1")));
+        m_db.requirements.insert(QStringLiteral("other"), {QStringLiteral("libshared")});
+        QCOMPARE(uninstalled(app), QStringList{"tool"});
+        QVERIFY(m_db.installed.contains(QStringLiteral("libbase")));
+        QVERIFY(m_db.installed.contains(QStringLiteral("libshared")));
     }
 };
 
