@@ -1,3 +1,13 @@
+* Sun Dec 27 2026 Juhani Lehtimäki <juhani.lehtimaki@iki.fi> - 0.8.4-1
+- Uninstalling an app keeps the packages that came with it while another
+  installed app still requires them, instead of failing; thanks to
+  apt-get-update.
+- A link or QR code for an app that is already tracked opens its page.
+- A release whose packages exclude each other (RAWfish's all-in-one and
+  CLI-only builds) is not installed; Harpoon names the packages and
+  suggests a package filter.
+- Swedish translation; thanks to eson57.
+
 * Tue Dec 08 2026 Juhani Lehtimäki <juhani.lehtimaki@iki.fi> - 0.8.3-1
 - Packages that an app requires and its release ships, such as the
   sensorlogd daemon of Steps, are installed with the app. Noarch
