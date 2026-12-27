@@ -26,6 +26,30 @@ struct InstallJob
 
 namespace {
 
+// What tells packages apart that exclude each other: their names without what
+// they all start with ("rawfish-ir-all-in-one", "rawfish-ir-cli-only" ->
+// "all-in-one", "cli-only").
+QStringList distinguishingParts(const QStringList &names)
+{
+    int common = 0;
+    for (int len = 1; len <= names.first().size(); ++len) {
+        const QString prefix = names.first().left(len);
+        bool all = true;
+        for (const QString &n : names)
+            all = all && n.startsWith(prefix);
+        if (!all)
+            break;
+        common = len;
+    }
+    // Back to the last "-" so that whole words stay.
+    const int dash = names.first().left(common).lastIndexOf(QLatin1Char('-'));
+    const int cut = dash >= 0 ? dash + 1 : 0;
+    QStringList parts;
+    for (const QString &n : names)
+        parts << n.mid(cut);
+    return parts;
+}
+
 Result<InstallResult> fail(Error::Kind kind, const QString &message)
 {
     return Result<InstallResult>::failure(Error::make(kind, message));
@@ -206,6 +230,42 @@ void AppInstaller::verifyAndInstall(std::shared_ptr<InstallJob> job)
         }
         names.insert(info.value.name);
         packages << info.value;
+    }
+
+    // Packages that exclude each other (RAWfish's all-in-one and CLI-only
+    // builds): the package manager refuses them together after the download.
+    if (packages.size() > 1) {
+        QList<QStringList> provides, conflicts;
+        for (int i = 0; i < job->files.size(); ++i) {
+            const auto p = m_inspector.providesOf(job->files.at(i));
+            const auto c = m_inspector.conflictsOf(job->files.at(i));
+            QStringList mine = p.ok() ? p.value : QStringList();
+            mine << packages.at(i).name; // a package provides its own name
+            provides << mine;
+            conflicts << (c.ok() ? c.value : QStringList());
+        }
+        QStringList exclusive;
+        for (int i = 0; i < packages.size(); ++i)
+            for (int j = 0; j < packages.size(); ++j) {
+                if (i == j)
+                    continue;
+                for (const QString &c : conflicts.at(i))
+                    if (provides.at(j).contains(c)) {
+                        if (!exclusive.contains(packages.at(i).name))
+                            exclusive << packages.at(i).name;
+                        if (!exclusive.contains(packages.at(j).name))
+                            exclusive << packages.at(j).name;
+                    }
+            }
+        if (exclusive.size() > 1) {
+            exclusive.sort();
+            const QStringList parts = distinguishingParts(exclusive);
+            abort(fail(Error::InvalidSetting,
+                       QStringLiteral("The release has packages that cannot be installed together: %1. Choose one "
+                                      "with a package filter in the app's settings, for example \"%2\".")
+                           .arg(exclusive.join(QStringLiteral(" and ")), parts.join(QStringLiteral("\" or \"")))));
+            return;
+        }
     }
 
     const App &app = job->app;

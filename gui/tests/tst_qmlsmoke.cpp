@@ -678,6 +678,20 @@ private slots:
         popToList();
     }
 
+    void linkToATrackedAppOpensItsPage()
+    {
+        // Issue #22: a link for an app that is tracked already shows the
+        // app's page, not an add form that cannot be completed.
+        popToList();
+        const QString url = QStringLiteral("https://downloads.example.org/webapp/");
+        m_dbus.openUrl({QStringLiteral("harpoon://add?url=") + QString::fromLatin1(QUrl::toPercentEncoding(url))
+                        + QStringLiteral("&source=HTML")});
+        expectClean("a link to a tracked app");
+        QObject *page = currentPage();
+        QCOMPARE(page->property("appId").toString(), QStringLiteral("webapp"));
+        popToList();
+    }
+
     void settingsAndAbout()
     {
         // Token fields only for sources that use tokens (all seeded apps are

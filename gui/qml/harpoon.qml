@@ -27,6 +27,13 @@ ApplicationWindow {
             linkBanner.show(qsTr("Could not add the app: %1").arg(link.error))
             return
         }
+        // An app that is tracked already: its page, not an add form that
+        // cannot be completed.
+        var known = harpoon.inspectUrl(link.url, link.sourceId)
+        if (known.existingId) {
+            window.showApp(known.existingId)
+            return
+        }
         if (pageStack.busy) {
             pageStack.completeAnimation()
         }

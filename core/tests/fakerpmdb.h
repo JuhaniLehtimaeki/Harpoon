@@ -37,7 +37,7 @@ public:
     Harpoon::ProcessResult run(const QString &program, const QStringList &arguments, int timeoutMs) override
     {
         if (arguments.contains(QStringLiteral("-qp")) || arguments.contains(QStringLiteral("-qpl"))
-            || arguments.contains(QStringLiteral("-qpR")))
+            || arguments.contains(QStringLiteral("--requires")))
             return m_real.run(program, arguments, timeoutMs);
         Harpoon::ProcessResult r;
         r.started = true;

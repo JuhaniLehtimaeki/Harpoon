@@ -40,6 +40,10 @@ public:
     // rpm -qpR on a package file: the names of the packages it requires
     // (capabilities such as "libc.so.6()(64bit)", files and rpmlib(...) left out).
     Result<QStringList> requiresOf(const QString &path) const;
+    // rpm -qp --provides / --conflicts: the names (with the package's own name
+    // among its provides); versions, files and rpmlib(...) are left out.
+    Result<QStringList> providesOf(const QString &path) const;
+    Result<QStringList> conflictsOf(const QString &path) const;
 
     // rpm -q on the installed database. Returns an empty list when the package
     // is not installed; several entries when multiple versions are installed.

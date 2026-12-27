@@ -88,15 +88,21 @@ Result<QStringList> RpmInspector::filesOf(const QString &path) const
     return Result<QStringList>::success(files);
 }
 
-Result<QStringList> RpmInspector::requiresOf(const QString &path) const
+namespace {
+
+// The names in rpm's list of capabilities of a package file ("rpm -qp
+// <option>"): the first word of each line, without files, rpmlib(...) and
+// anything that is not a valid package name.
+Result<QStringList> capabilityNames(ProcessRunner &runner, const QString &path, const QString &option,
+                                    const QString &what)
 {
     if (!QFileInfo(path).isFile())
         return Result<QStringList>::failure(Error::make(Error::Package, QStringLiteral("File not found: %1").arg(path)));
-    const ProcessResult r = m_runner.run(QStringLiteral("rpm"), {QStringLiteral("-qpR"), QStringLiteral("--nosignature"),
-                                                                 QStringLiteral("--"), path});
+    const ProcessResult r = runner.run(QStringLiteral("rpm"), {QStringLiteral("-qp"), QStringLiteral("--nosignature"),
+                                                               option, QStringLiteral("--"), path});
     if (!r.started || r.exitCode != 0)
         return Result<QStringList>::failure(Error::make(
-            Error::Package, QStringLiteral("Could not list the requirements of %1").arg(QFileInfo(path).fileName())));
+            Error::Package, QStringLiteral("Could not list the %1 of %2").arg(what, QFileInfo(path).fileName())));
     QStringList names;
     for (const QByteArray &line : r.standardOutput.split('\n')) {
         const QString name = QString::fromUtf8(line.trimmed()).section(QLatin1Char(' '), 0, 0);
@@ -104,6 +110,23 @@ Result<QStringList> RpmInspector::requiresOf(const QString &path) const
             names << name;
     }
     return Result<QStringList>::success(names);
+}
+
+} // namespace
+
+Result<QStringList> RpmInspector::requiresOf(const QString &path) const
+{
+    return capabilityNames(m_runner, path, QStringLiteral("--requires"), QStringLiteral("requirements"));
+}
+
+Result<QStringList> RpmInspector::providesOf(const QString &path) const
+{
+    return capabilityNames(m_runner, path, QStringLiteral("--provides"), QStringLiteral("provides"));
+}
+
+Result<QStringList> RpmInspector::conflictsOf(const QString &path) const
+{
+    return capabilityNames(m_runner, path, QStringLiteral("--conflicts"), QStringLiteral("conflicts"));
 }
 
 namespace {

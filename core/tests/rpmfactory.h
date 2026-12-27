@@ -17,7 +17,7 @@ public:
     // files: empty files the package installs, e.g. a .desktop file.
     QString build(const QString &name, const QString &version, const QString &release, const QString &arch,
                   const QString &vendor = QStringLiteral("chum"), int epoch = 0, const QStringList &files = {},
-                  const QStringList &requirements = {})
+                  const QStringList &requirements = {}, const QStringList &tags = {})
     {
         const QString top = m_dir.path() + QStringLiteral("/top-") + QString::number(m_counter++);
         QDir().mkpath(top);
@@ -30,6 +30,8 @@ public:
             text += "Vendor: " + vendor.toUtf8() + "\n";
         if (epoch > 0)
             text += "Epoch: " + QByteArray::number(epoch) + "\n";
+        for (const QString &t : tags)
+            text += t.toUtf8() + "\n";
         for (const QString &r : requirements)
             text += "Requires: " + r.toUtf8() + "\n";
         if (arch == QLatin1String("noarch"))

@@ -212,6 +212,15 @@ private slots:
         m_rpms.insert(QStringLiteral("tool-needs-browser-2.0-aarch64"),
                       m_factory.build(QStringLiteral("tool"), QStringLiteral("2.0"), QStringLiteral("1"),
                                       QStringLiteral("aarch64"), QStringLiteral("chum"), 0, {}, {"sailfish-browser"}));
+        // Issue #21: two builds of one app that exclude each other.
+        m_rpms.insert(QStringLiteral("tool-all-in-one-2.0-aarch64"),
+                      m_factory.build(QStringLiteral("tool-all-in-one"), QStringLiteral("2.0"), QStringLiteral("1"),
+                                      QStringLiteral("aarch64"), QStringLiteral("chum"), 0, {}, {},
+                                      {"Provides: tool"}));
+        m_rpms.insert(QStringLiteral("tool-cli-only-2.0-aarch64"),
+                      m_factory.build(QStringLiteral("tool-cli-only"), QStringLiteral("2.0"), QStringLiteral("1"),
+                                      QStringLiteral("aarch64"), QStringLiteral("chum"), 0, {}, {},
+                                      {"Conflicts: tool"}));
         for (const QString &p : m_rpms)
             QVERIFY(!p.isEmpty());
         m_device.arch = QStringLiteral("aarch64");
@@ -346,6 +355,27 @@ private slots:
         QVERIFY2(result.ok(), qPrintable(result.error.message));
         QCOMPARE(m_server->hits(QStringLiteral("/denied/") + name), 1);
         QCOMPARE(m_server->hits(QStringLiteral("/dl/") + name), 1);
+    }
+
+    void packagesThatExcludeEachOtherAreNotInstalledTogether()
+    {
+        serveRelease(QStringLiteral("v2.0"),
+                     {QStringLiteral("tool-all-in-one-2.0-aarch64"), QStringLiteral("tool-cli-only-2.0-aarch64")});
+        const App app = checkedApp();
+        QCOMPARE(app.latestAssets.size(), 2);
+        const auto r = install(app);
+        QVERIFY(!r.ok());
+        QVERIFY2(r.error.message.contains(QLatin1String("cannot be installed together")), qPrintable(r.error.message));
+        QVERIFY2(r.error.message.contains(QLatin1String("\"all-in-one\" or \"cli-only\"")), qPrintable(r.error.message));
+        QCOMPARE(m_backend->installs.size(), 0);
+
+        // With a filter for one of them, it installs.
+        App chosen = app;
+        chosen.settings.set(Keys::assetFilterRegEx, QStringLiteral("cli-only"));
+        chosen = checkedApp(chosen);
+        QCOMPARE(chosen.latestAssets.size(), 1);
+        const auto ok = install(chosen);
+        QVERIFY2(ok.ok(), qPrintable(ok.error.message));
     }
 
     void requiredCompanionInstallsWithTheApp()
