@@ -3,6 +3,8 @@
 #include "app/packagebuilds.h"
 #include "version/versioncompare.h"
 
+#include <QRegularExpression>
+
 namespace Harpoon {
 
 QString updateStateName(UpdateState state)
@@ -87,6 +89,17 @@ UpdateStatus updateStatusByVersion(const App &app, const RpmInfo &installed)
     }
 
     VersionDecision d = compareVersionStrings(installed.evr.version, app.latestVersion);
+    // Pre-releases are often packaged with the marker in the RPM release
+    // ("1.0.0-rc4"): the version alone would read as the final 1.0.0, newer
+    // than every later candidate and no older than the final release.
+    static const QRegularExpression prerelease(QStringLiteral("(^|[.~_])(alpha|beta|rc|pre)([._]?\\d+)*([.~_]|$)"),
+                                               QRegularExpression::CaseInsensitiveOption);
+    if (prerelease.match(installed.evr.release).hasMatch()) {
+        const VersionDecision full = compareVersionStrings(
+            installed.evr.version + QLatin1Char('-') + installed.evr.release, app.latestVersion);
+        if (full.isOrdered())
+            d = full;
+    }
     if (!d.isOrdered() && d.reason == QLatin1String("missingBuildRevision") && !installed.evr.release.isEmpty()) {
         const VersionDecision full = compareVersionStrings(
             installed.evr.version + QLatin1Char('-') + installed.evr.release, app.latestVersion);

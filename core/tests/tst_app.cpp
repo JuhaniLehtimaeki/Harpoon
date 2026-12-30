@@ -396,6 +396,14 @@ private slots:
             << UpdateState::UpdateAvailable;
         QTest::newRow("date version, installed elsewhere")
             << "2026-06-01T00:00:00Z" << "20260501-1" << "2026-05-01T00:00:00Z" << "20260401-1" << UpdateState::Unknown;
+        // Issue #20: the pre-release marker is in the RPM release.
+        QTest::newRow("newer rc") << "v1.0.0-rc4" << "1.0.0-rc2" << "" << "" << UpdateState::UpdateAvailable;
+        QTest::newRow("same rc") << "v1.0.0-rc4" << "1.0.0-rc4" << "" << "" << UpdateState::UpToDate;
+        QTest::newRow("older rc offered") << "v1.0.0-rc2" << "1.0.0-rc4" << "" << "" << UpdateState::UpToDate;
+        QTest::newRow("final after rc") << "v1.0.0" << "1.0.0-rc4" << "" << "" << UpdateState::UpdateAvailable;
+        QTest::newRow("beta then rc") << "v1.0.0-rc1" << "1.0.0-beta2" << "" << "" << UpdateState::UpdateAvailable;
+        QTest::newRow("next version rc") << "v1.1.0-rc1" << "1.0.0-rc4" << "" << "" << UpdateState::UpdateAvailable;
+        QTest::newRow("numbered release is no rc") << "v1.0.0" << "1.0.0-2" << "" << "" << UpdateState::UpToDate;
     }
 
     void updateStatus()
