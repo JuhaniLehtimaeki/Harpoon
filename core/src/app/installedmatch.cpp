@@ -45,9 +45,11 @@ bool adoptInstalledPackage(App &app, const std::function<bool(const QString &)> 
     // whichever the release lists first.
     const QString repoName = QUrl(app.url).path().section(QLatin1Char('/'), -1);
     QString chosen;
-    for (const QString &name : candidates)
-        if (name.compare(repoName, Qt::CaseInsensitive) == 0)
-            chosen = name;
+    // harbour-foo before foo: with both installed, foo is its part.
+    for (const QString &wanted : {repoName, QStringLiteral("harbour-") + repoName})
+        for (const QString &name : candidates)
+            if (name.compare(wanted, Qt::CaseInsensitive) == 0)
+                chosen = name;
     for (int i = 0; i < candidates.size() && chosen.isEmpty(); ++i) {
         bool part = false;
         for (const QString &other : candidates)

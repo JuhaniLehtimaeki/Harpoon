@@ -39,6 +39,10 @@ QVariant AppListModel::data(const QModelIndex &index, int role) const
     case StageRole: return e.stage;
     case ProgressRole: return e.progress;
     case HasUpdateRole: return e.status.state == UpdateState::UpdateAvailable;
+    case SectionRole:
+        if (e.status.state == UpdateState::UpdateAvailable)
+            return QStringLiteral("updates");
+        return m_order == Order::Author ? QStringLiteral("by:") + authorHeading(e.app.author) : QStringLiteral("apps");
     default: return QVariant();
     }
 }
@@ -66,7 +70,19 @@ QHash<int, QByteArray> AppListModel::roleNames() const
         {ProgressRole, "progress"},
         {HasUpdateRole, "hasUpdate"},
         {IconRole, "icon"},
+        {SectionRole, "section"},
     };
+}
+
+QString AppListModel::authorHeading(const QString &author) const
+{
+    // "Foo" and "foo" are one developer (see lessThan()) and need one
+    // spelling, whichever row asks.
+    QString heading = author;
+    for (const Entry &e : m_entries)
+        if (e.app.author < heading && e.app.author.compare(author, Qt::CaseInsensitive) == 0)
+            heading = e.app.author;
+    return heading;
 }
 
 AppListModel::State AppListModel::toState(UpdateState state)
@@ -127,12 +143,47 @@ int AppListModel::updatesCount() const
     return n;
 }
 
-bool AppListModel::lessThan(const Entry &a, const Entry &b)
+AppListModel::Order AppListModel::orderFromName(const QString &name)
+{
+    if (name == QLatin1String("author"))
+        return Order::Author;
+    return name == QLatin1String("date") ? Order::Date : Order::Name;
+}
+
+void AppListModel::setOrder(Order order)
+{
+    if (order == m_order)
+        return;
+    // The headings change with the order: views start over.
+    beginResetModel();
+    m_order = order;
+    sortEntries(m_entries);
+    endResetModel();
+    emit summaryChanged(); // updateNames
+}
+
+void AppListModel::sortEntries(QList<Entry> &entries) const
+{
+    std::stable_sort(entries.begin(), entries.end(), [this](const Entry &a, const Entry &b) { return lessThan(a, b); });
+}
+
+bool AppListModel::lessThan(const Entry &a, const Entry &b) const
 {
     const bool aUpdate = a.status.state == UpdateState::UpdateAvailable;
     const bool bUpdate = b.status.state == UpdateState::UpdateAvailable;
     if (aUpdate != bUpdate)
         return aUpdate;
+    if (m_order == Order::Author) {
+        if (a.app.author.isEmpty() != b.app.author.isEmpty())
+            return b.app.author.isEmpty();
+        const int byAuthor = QString::localeAwareCompare(a.app.author.toLower(), b.app.author.toLower());
+        if (byAuthor != 0)
+            return byAuthor < 0;
+    } else if (m_order == Order::Date && a.app.latestDate != b.app.latestDate) {
+        if (a.app.latestDate.isValid() != b.app.latestDate.isValid())
+            return a.app.latestDate.isValid();
+        return a.app.latestDate > b.app.latestDate;
+    }
     const QString aName = a.displayName.isEmpty() ? a.app.name : a.displayName;
     const QString bName = b.displayName.isEmpty() ? b.app.name : b.displayName;
     const int byName = QString::localeAwareCompare(aName.toLower(), bName.toLower());
@@ -153,7 +204,7 @@ QStringList AppListModel::updateNames(int max) const
 
 AppListModel::Entry AppListModel::withDerived(Entry e)
 {
-    e.needsBuildChoice = !buildChoices(e.app.latestAssets).isEmpty();
+    e.needsBuildChoice = !buildChoices(e.app).isEmpty();
     return e;
 }
 
@@ -163,7 +214,7 @@ void AppListModel::setEntries(QList<Entry> entries)
     m_entries.clear();
     for (const Entry &e : entries)
         m_entries << withDerived(e);
-    std::stable_sort(m_entries.begin(), m_entries.end(), &AppListModel::lessThan);
+    sortEntries(m_entries);
     endResetModel();
     emit countChanged();
     emit updatesCountChanged();
@@ -190,7 +241,7 @@ void AppListModel::resort()
     // a running remorse timer). A bare layoutChanged would make every view
     // drop and rebuild all of them.
     QList<Entry> sorted = m_entries;
-    std::stable_sort(sorted.begin(), sorted.end(), &AppListModel::lessThan);
+    sortEntries(sorted);
     for (int i = 0; i < sorted.size(); ++i) {
         if (m_entries.at(i).app.id == sorted.at(i).app.id)
             continue;
@@ -215,7 +266,8 @@ void AppListModel::upsert(const Entry &given, const QString &oldId)
     if (row < 0)
         row = indexOf(entry.app.id);
     if (row < 0) {
-        auto pos = std::lower_bound(m_entries.begin(), m_entries.end(), entry, &AppListModel::lessThan);
+        auto pos = std::lower_bound(m_entries.begin(), m_entries.end(), entry,
+                                    [this](const Entry &a, const Entry &b) { return lessThan(a, b); });
         const int at = int(pos - m_entries.begin());
         beginInsertRows(QModelIndex(), at, at);
         m_entries.insert(at, entry);

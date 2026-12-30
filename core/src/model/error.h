@@ -29,6 +29,7 @@ struct Error
         IdChanged,       // package name differs from the tracked app id
         AlreadyInstalled,// same EVR installed; needs allowReinstall
         Downgrade,       // older EVR than installed; needs allowDowngrade
+        NeedsChoice,     // the release has packages that replace each other
         Install,         // the package manager reported a failure
         NotAuthorized,   // the package manager refused the caller
         Cancelled,

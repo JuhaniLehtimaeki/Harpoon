@@ -8,7 +8,7 @@
 
 namespace Harpoon {
 
-// Tracked apps for the UI, sorted: updates first, then by displayed name.
+// Tracked apps for the UI: updates first, then in the chosen order.
 class AppListModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -32,6 +32,15 @@ public:
     enum State { NotChecked, NotInstalled, UpToDate, UpdateAvailable, Unknown };
     Q_ENUM(State)
 
+    enum class Order {
+        Name,   // by displayed name
+        Author, // by developer, each under a heading; unknown ones last
+        Date,   // newest release first
+    };
+    // As HarpoonSettings::appOrder() names them.
+    static Order orderFromName(const QString &name);
+    void setOrder(Order order);
+
     enum Role {
         IdRole = Qt::UserRole + 1,
         NameRole,
@@ -53,6 +62,9 @@ public:
         WaitingForBuildsRole,
         InstallFailedRole,
         NeedsBuildChoiceRole,
+        // The heading a row is under: "updates", "apps", or "by:" and the
+        // developer.
+        SectionRole,
     };
 
     struct Entry
@@ -113,11 +125,14 @@ signals:
     void appChanged(const QString &id, bool busyOnly);
 
 private:
-    static bool lessThan(const Entry &a, const Entry &b);
+    bool lessThan(const Entry &a, const Entry &b) const;
+    void sortEntries(QList<Entry> &entries) const;
+    QString authorHeading(const QString &author) const;
     static Entry withDerived(Entry e);
     void resort();
 
     QList<Entry> m_entries;
+    Order m_order = Order::Name;
 };
 
 } // namespace Harpoon

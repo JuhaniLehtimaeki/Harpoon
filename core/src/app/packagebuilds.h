@@ -1,5 +1,6 @@
 #pragma once
 
+#include "app/app.h"
 #include "model/release.h"
 #include "version/rpmversion.h"
 
@@ -23,7 +24,8 @@ struct RpmFileName
 RpmFileName parseRpmFileName(const QString &fileName);
 
 // One of several builds of the same package in a release, such as an
-// "openrepos" and a "store" build, and the package filter that keeps it.
+// "openrepos" and a "store" build, or of several packages that replace each
+// other, and the package filter that keeps it.
 struct BuildChoice
 {
     QString assetName;
@@ -41,6 +43,18 @@ struct BuildChoice
 // per version and variant) are told apart by the folder of the file.
 // packageName: set to the package that has several builds.
 QList<BuildChoice> buildChoices(const QList<Asset> &assets, QString *packageName = nullptr);
+
+// Packages of the release that replace each other (App::exclusivePackages):
+// one choice for each set that can be installed together, labelled with its
+// package names. Choosing one leaves out only the packages it excludes.
+QList<BuildChoice> packageChoices(const QList<Asset> &assets, const QList<QStringList> &exclusivePackages);
+
+// What the user has to choose before the app can be installed: a package
+// first, then a build of it. Empty: nothing.
+QList<BuildChoice> buildChoices(const App &app);
+
+// The settings with the choice made.
+AppSettings withBuildChoice(const AppSettings &settings, const BuildChoice &choice);
 
 // The package filter after a choice, given the one in the settings: a choice
 // for one package must not undo the choice for another. (The arguments are

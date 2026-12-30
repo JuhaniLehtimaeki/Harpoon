@@ -13,6 +13,7 @@
 #include "app/backgroundscheduler.h"
 #include "app/backup.h"
 #include "app/installedmatch.h"
+#include "app/packagebuilds.h"
 #include "app/problemreport.h"
 #include "app/harpoonsettings.h"
 #include "app/updatenotifications.h"
@@ -542,6 +543,10 @@ private:
                 // The app is installing it right now: not a failure.
                 if (error.kind == Error::Busy)
                     continue;
+                // Nor is a question to the user: the update is announced like
+                // any other, and the app asks.
+                if (error.kind == Error::NeedsChoice)
+                    continue;
                 failed << app.name;
                 m_autoUpdateFailed.insert(app.id);
                 if (firstError.isEmpty())
@@ -712,6 +717,33 @@ private:
 
     QString downloadDir() const { return defaultDownloadDirectory(); }
 
+    // The release has packages that replace each other: remembered, so the
+    // app asks too, and printed with the commands that choose.
+    int askForChoice(const App &app, const QList<QStringList> &exclusivePackages, const Error &error)
+    {
+        const auto current = m_store.load(app.id);
+        if (!current.ok())
+            return fail(current.error.message);
+        App record = current.value;
+        record.exclusivePackages = exclusivePackages;
+        const Error saved = m_store.save(record);
+        if (!saved.ok())
+            err() << "Warning: " << saved.message << "\n";
+        fail(app.name + QStringLiteral(": ") + error.message + QStringLiteral(", or with one of these commands:"));
+        App offered = app;
+        offered.exclusivePackages = exclusivePackages;
+        for (const BuildChoice &choice : buildChoices(offered)) {
+            const AppSettings chosen = withBuildChoice(record.settings, choice);
+            QString filter = chosen.getString(Keys::assetFilterRegEx);
+            filter.replace(QLatin1Char('\''), QStringLiteral("'\\''"));
+            err() << "  " << choice.label << ":\n    harpoon-cli set " << record.id << " '" << Keys::assetFilterRegEx << "="
+                  << filter << "' " << Keys::invertAssetFilter << "=" << (chosen.getBool(Keys::invertAssetFilter) ? "true" : "")
+                  << "\n";
+        }
+        err() << "Then: harpoon-cli check " << record.id << "\n";
+        return 2;
+    }
+
     int installApp(const App &app, const InstallOptions &options, PackageBackend &b, Error *error = nullptr)
     {
         AppInstaller installer(m_downloader, m_inspector, b, downloadDir(), m_device);
@@ -736,6 +768,8 @@ private:
         if (!result.ok()) {
             if (error)
                 *error = result.error;
+            if (result.error.kind == Error::NeedsChoice)
+                return askForChoice(app, result.value.app.exclusivePackages, result.error);
             QString message = app.name + QStringLiteral(": ") + result.error.message;
             if (result.error.kind == Error::NotAuthorized && b.isSilent())
                 message += QStringLiteral("\n(PackageKit needs the privileged group: sg privileged -c 'harpoon-cli …')");

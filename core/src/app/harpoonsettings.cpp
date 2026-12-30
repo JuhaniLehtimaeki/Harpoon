@@ -12,6 +12,7 @@ const QString kBackend = QStringLiteral("install/backend");
 const QString kBackgroundChecks = QStringLiteral("updates/backgroundChecks");
 const QString kInterval = QStringLiteral("updates/intervalHours");
 const QString kNotify = QStringLiteral("updates/notify");
+const QString kAppOrder = QStringLiteral("list/order");
 const QString kAutoUpdate = QStringLiteral("updates/autoUpdate");
 const QString kSelfAdded = QStringLiteral("app/selfAdded");
 const QString kTokenGroup = QStringLiteral("tokens");
@@ -98,6 +99,20 @@ void HarpoonSettings::setNotifyUpdates(bool enabled)
     emit changed();
 }
 
+QString HarpoonSettings::appOrder() const
+{
+    const QString order = m_settings->value(kAppOrder).toString();
+    return order == QLatin1String("author") || order == QLatin1String("date") ? order : QStringLiteral("name");
+}
+
+void HarpoonSettings::setAppOrder(const QString &order)
+{
+    const QString before = appOrder();
+    m_settings->setValue(kAppOrder, order);
+    if (appOrder() != before)
+        emit changed();
+}
+
 bool HarpoonSettings::autoUpdate() const
 {
     return m_settings->value(kAutoUpdate, false).toBool();
@@ -160,6 +175,7 @@ QVariantMap HarpoonSettings::exportable(bool includeTokens) const
         {QStringLiteral("checkIntervalHours"), checkIntervalHours()},
         {QStringLiteral("notifyUpdates"), notifyUpdates()},
         {QStringLiteral("autoUpdate"), autoUpdate()},
+        {QStringLiteral("appOrder"), appOrder()},
     };
     if (includeTokens)
         out.insert(QStringLiteral("tokens"), tokens());
@@ -178,6 +194,8 @@ void HarpoonSettings::restore(const QVariantMap &values)
         setNotifyUpdates(values.value(QStringLiteral("notifyUpdates")).toBool());
     if (values.contains(QStringLiteral("autoUpdate")))
         setAutoUpdate(values.value(QStringLiteral("autoUpdate")).toBool());
+    if (values.contains(QStringLiteral("appOrder")))
+        setAppOrder(values.value(QStringLiteral("appOrder")).toString());
     const QVariantMap tokens = values.value(QStringLiteral("tokens")).toMap();
     for (auto it = tokens.constBegin(); it != tokens.constEnd(); ++it)
         setToken(it.key(), it.value().toString());

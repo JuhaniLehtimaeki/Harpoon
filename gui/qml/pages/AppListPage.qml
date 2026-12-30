@@ -182,9 +182,12 @@ Page {
         }
 
         section {
-            property: "hasUpdate"
+            property: "section"
             delegate: SectionHeader {
-                text: section === "true" ? qsTr("Updates") : qsTr("Apps")
+                // "by:" and the developer when the list is sorted that way.
+                text: section === "updates" ? qsTr("Updates")
+                                            : section.indexOf("by:") !== 0 ? qsTr("Apps")
+                                                                           : section.substring(3) || qsTr("Other")
             }
             criteria: ViewSection.FullString
         }
@@ -283,7 +286,7 @@ Page {
                     color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
                 }
 
-                // Several builds in the release: the app's page asks which one.
+                // Several builds or packages: the app's page asks which one.
                 Label {
                     width: parent.width
                     visible: item._choosing

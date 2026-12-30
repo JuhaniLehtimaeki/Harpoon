@@ -27,6 +27,7 @@ QString errorKindName(Error::Kind kind)
     case Error::IdChanged: return QStringLiteral("IdChanged");
     case Error::AlreadyInstalled: return QStringLiteral("AlreadyInstalled");
     case Error::Downgrade: return QStringLiteral("Downgrade");
+    case Error::NeedsChoice: return QStringLiteral("NeedsChoice");
     case Error::Install: return QStringLiteral("Install");
     case Error::NotAuthorized: return QStringLiteral("NotAuthorized");
     case Error::Cancelled: return QStringLiteral("Cancelled");

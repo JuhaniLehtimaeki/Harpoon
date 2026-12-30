@@ -366,6 +366,47 @@ private slots:
         expectClean("popping back");
     }
 
+    void choosingAPackage()
+    {
+        const AppListModel::Entry before = *m_controller->apps()->entry(QStringLiteral("harbour-alpha"));
+        AppListModel::Entry asking = before;
+        Asset other;
+        other.name = QStringLiteral("alpha-1.1-1.aarch64.rpm");
+        other.url = QStringLiteral("https://example.invalid/") + other.name;
+        asking.app.latestAssets << other;
+        asking.app.exclusivePackages = {{QStringLiteral("alpha"), QStringLiteral("harbour-alpha")}};
+        m_controller->apps()->upsert(asking);
+        expectClean("a question in the list");
+        shot(QStringLiteral("list-choose-package"));
+        QObject *page = push(QStringLiteral("AppPage.qml"), QStringLiteral("{ appId: 'harbour-alpha' }"));
+        expectClean("choosing a package");
+        QVERIFY(page->property("_needsBuild").toBool());
+        for (const char *text : {"Choose a package", "alpha", "harbour-alpha (installed)"})
+            QVERIFY2(showsText(qobject_cast<QQuickItem *>(page), QString::fromLatin1(text)), text);
+        shot(QStringLiteral("choose-package"));
+        popToList();
+        m_controller->apps()->upsert(before);
+    }
+
+    void listOrders()
+    {
+        QObject *settingsPage = push(QStringLiteral("SettingsPage.qml"));
+        QObject *box = findByProperty(settingsPage, "label", QStringLiteral("Sort apps by"));
+        QVERIFY(box);
+        QCOMPARE(box->property("currentIndex").toInt(), 0);
+        for (const char *order : {"author", "date", "name"}) {
+            m_settings->setAppOrder(QString::fromLatin1(order));
+            QCOMPARE(box->property("currentIndex").toInt(), order == QLatin1String("author") ? 1 : order == QLatin1String("date") ? 2 : 0);
+            shot(QStringLiteral("settings-order-") + QString::fromLatin1(order));
+            popToList();
+            expectClean("the list in another order");
+            shot(QStringLiteral("list-by-") + QString::fromLatin1(order));
+            settingsPage = push(QStringLiteral("SettingsPage.qml"));
+            box = findByProperty(settingsPage, "label", QStringLiteral("Sort apps by"));
+        }
+        popToList();
+    }
+
     void busyStateUpdatesPages()
     {
         push(QStringLiteral("AppPage.qml"), QStringLiteral("{ appId: 'harbour-alpha' }"));
@@ -533,6 +574,19 @@ private slots:
             if (o->property(name).toString() == value)
                 return o;
         return nullptr;
+    }
+
+    // Also finds what a Repeater or a list creates.
+    static bool showsText(QQuickItem *item, const QString &text)
+    {
+        if (!item || !item->isVisible())
+            return false;
+        if (item->property("text").toString() == text)
+            return true;
+        for (QQuickItem *child : item->childItems())
+            if (showsText(child, text))
+                return true;
+        return false;
     }
 
     // The source id selected in the add dialog's "Source type" box.

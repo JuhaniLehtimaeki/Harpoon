@@ -18,6 +18,7 @@ class HarpoonSettings : public QObject
     Q_PROPERTY(bool backgroundChecks READ backgroundChecks WRITE setBackgroundChecks NOTIFY changed)
     Q_PROPERTY(int checkIntervalHours READ checkIntervalHours WRITE setCheckIntervalHours NOTIFY changed)
     Q_PROPERTY(bool notifyUpdates READ notifyUpdates WRITE setNotifyUpdates NOTIFY changed)
+    Q_PROPERTY(QString appOrder READ appOrder WRITE setAppOrder NOTIFY changed)
     Q_PROPERTY(bool autoUpdate READ autoUpdate WRITE setAutoUpdate NOTIFY changed)
 
 public:
@@ -32,6 +33,10 @@ public:
     void setCheckIntervalHours(int hours);
     bool notifyUpdates() const;             // default true
     void setNotifyUpdates(bool enabled);
+    // The app list's order, after the apps with updates: "name" (default),
+    // "author" or "date" (newest release first).
+    QString appOrder() const;
+    void setAppOrder(const QString &order);
     // Install updates during background checks (PackageKit only). Default off.
     bool autoUpdate() const;
     void setAutoUpdate(bool enabled);

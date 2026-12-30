@@ -476,6 +476,124 @@ private slots:
                              AppListModel::InstallFailedRole).toBool());
     }
 
+    void choosingBetweenPackages()
+    {
+        // Issues #21 and #25, as the user sees them.
+        if (!RpmFactory::available())
+            QSKIP("rpmbuild not installed");
+        RpmFactory factory;
+        MiniHttpServer server;
+        QJsonArray assets;
+        for (const char *name : {"harbour-tool", "tool"}) {
+            const QString rpm = factory.build(QString::fromLatin1(name), QStringLiteral("1.1"), QStringLiteral("1"), QStringLiteral("aarch64"));
+            QVERIFY(!rpm.isEmpty());
+            const QString file = QFileInfo(rpm).fileName();
+            const QByteArray bytes = readFile(rpm);
+            server.routeBody(QStringLiteral("/dl/") + file, bytes);
+            assets.append(QJsonObject{{QStringLiteral("name"), file},
+                                      {QStringLiteral("browser_download_url"), server.url(QStringLiteral("/dl/") + file)},
+                                      {QStringLiteral("size"), bytes.size()}});
+        }
+        const QJsonObject release{{QStringLiteral("tag_name"), QStringLiteral("v1.1")},
+                                  {QStringLiteral("published_at"), QStringLiteral("2026-09-01T00:00:00Z")},
+                                  {QStringLiteral("assets"), assets}};
+        m_transport->respondJson(QStringLiteral("https://api.github.com/repos/me/project/releases?per_page=100"),
+                                 QJsonDocument(QJsonArray{release}).toJson());
+        QString id;
+        QVERIFY(addApp(QStringLiteral("https://github.com/me/project"), {}, &id));
+        AppListModel *model = m_controller->apps();
+        QSignalSpy finished(m_controller.get(), &HarpoonController::operationFinished);
+        QSignalSpy failed(m_controller.get(), &HarpoonController::installFailed);
+        m_controller->install(id);
+        QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
+        // A question, not a failure: no error page and no report.
+        QCOMPARE(failed.count(), 0);
+        QVERIFY(m_controller->installProblem(id).isEmpty());
+        QVERIFY(finished.last().at(2).toString().contains(QLatin1String("choose")));
+        QVERIFY(!model->entry(id)->busy);
+        QVERIFY(model->data(model->index(model->indexOf(id)), AppListModel::NeedsBuildChoiceRole).toBool());
+        QVERIFY(m_backend->installs.isEmpty());
+
+        // Still asked after a restart.
+        makeController();
+        model = m_controller->apps();
+        const QVariantMap details = m_controller->appDetails(id);
+        QVERIFY(details.value(QStringLiteral("choosePackage")).toBool());
+        const QVariantList choices = details.value(QStringLiteral("buildChoices")).toList();
+        QCOMPARE(choices.size(), 2);
+        QCOMPARE(choices.at(1).toMap().value(QStringLiteral("label")).toString(), QStringLiteral("tool"));
+        QVERIFY(!choices.at(1).toMap().value(QStringLiteral("installed")).toBool());
+
+        m_controller->chooseBuild(id, choices.at(1).toMap().value(QStringLiteral("key")).toString());
+        QTRY_VERIFY(!m_controller->checking());
+        QVERIFY(!m_controller->appDetails(id).value(QStringLiteral("choosePackage")).toBool());
+        QSignalSpy done(m_controller.get(), &HarpoonController::operationFinished);
+        m_controller->install(id);
+        QTRY_COMPARE_WITH_TIMEOUT(done.count(), 1, 10000);
+        QVERIFY2(done.last().at(1).toBool(), qPrintable(done.last().at(2).toString()));
+        QCOMPARE(m_backend->installs.last().size(), 1);
+        QVERIFY(m_db->installed.contains(QStringLiteral("tool")));
+        QVERIFY(!m_db->installed.contains(QStringLiteral("harbour-tool")));
+        QVERIFY(model->entry(QStringLiteral("tool")));
+
+        // Without the filter it is asked again, and says what is installed.
+        m_controller->setAppSetting(QStringLiteral("tool"), QString::fromLatin1(Keys::assetFilterRegEx), QVariant());
+        m_controller->setAppSetting(QStringLiteral("tool"), QString::fromLatin1(Keys::invertAssetFilter), QVariant());
+        m_controller->check(QStringLiteral("tool"));
+        QTRY_VERIFY(!m_controller->checking());
+        const QVariantList again = m_controller->appDetails(QStringLiteral("tool")).value(QStringLiteral("buildChoices")).toList();
+        QCOMPARE(again.size(), 2);
+        QVERIFY(!again.at(0).toMap().value(QStringLiteral("installed")).toBool());
+        QVERIFY(again.at(1).toMap().value(QStringLiteral("installed")).toBool());
+    }
+
+    void listOrder()
+    {
+        AppListModel model;
+        auto entry = [](const char *name, const char *author, const char *date, bool update = false) {
+            AppListModel::Entry e;
+            e.app.id = QString::fromLatin1(name);
+            e.app.name = e.app.id;
+            e.app.author = QString::fromLatin1(author);
+            e.app.latestDate = QDateTime::fromString(QString::fromLatin1(date), Qt::ISODate);
+            e.status.state = update ? UpdateState::UpdateAvailable : UpdateState::UpToDate;
+            return e;
+        };
+        auto column = [&model](int role) {
+            QStringList out;
+            for (int i = 0; i < model.rowCount(); ++i)
+                out << model.data(model.index(i), role).toString();
+            return out;
+        };
+        model.setEntries({entry("alpha", "zoe", "2026-01-01T00:00:00"), entry("beta", "", ""),
+                          entry("gamma", "Anna", "2026-03-01T00:00:00"), entry("delta", "anna", "2026-02-01T00:00:00"),
+                          entry("omega", "zoe", "2025-01-01T00:00:00", true)});
+        QCOMPARE(column(AppListModel::IdRole), (QStringList{"omega", "alpha", "beta", "delta", "gamma"}));
+        QCOMPARE(column(AppListModel::SectionRole), (QStringList{"updates", "apps", "apps", "apps", "apps"}));
+
+        model.setOrder(AppListModel::Order::Author);
+        QCOMPARE(column(AppListModel::IdRole), (QStringList{"omega", "delta", "gamma", "alpha", "beta"}));
+        // One heading for both spellings; no developer comes last.
+        QCOMPARE(column(AppListModel::SectionRole), (QStringList{"updates", "by:Anna", "by:Anna", "by:zoe", "by:"}));
+        // New and changed apps go to their place.
+        model.upsert(entry("eta", "Bob", ""));
+        QCOMPARE(column(AppListModel::IdRole), (QStringList{"omega", "delta", "gamma", "eta", "alpha", "beta"}));
+        model.upsert(entry("omega", "zoe", "2025-01-01T00:00:00"));
+        QCOMPARE(column(AppListModel::IdRole), (QStringList{"delta", "gamma", "eta", "alpha", "omega", "beta"}));
+
+        model.setOrder(AppListModel::Order::Date);
+        QCOMPARE(column(AppListModel::IdRole), (QStringList{"gamma", "delta", "alpha", "omega", "beta", "eta"}));
+        QCOMPARE(column(AppListModel::SectionRole).toSet(), QSet<QString>{"apps"});
+
+        // From the setting, which a backup carries and nonsense does not break.
+        m_settings->setAppOrder(QStringLiteral("author"));
+        QCOMPARE(m_settings->exportable(false).value(QStringLiteral("appOrder")).toString(), QStringLiteral("author"));
+        m_settings->setAppOrder(QStringLiteral("sideways"));
+        QCOMPARE(m_settings->appOrder(), QStringLiteral("name"));
+        m_settings->restore({{QStringLiteral("appOrder"), QStringLiteral("date")}});
+        QCOMPARE(m_settings->appOrder(), QStringLiteral("date"));
+    }
+
     void installUninstallRemove()
     {
         if (!RpmFactory::available())

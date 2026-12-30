@@ -93,6 +93,19 @@ private slots:
         QCOMPARE(app.id, QStringLiteral("harbour-inari-blue-notifier"));
     }
 
+    void adoptsTheAppNotADaemonWithTheRepositoryName()
+    {
+        // The repository is harbour-dwd's; "dwd" would be a part of it.
+        App app = App::fromUrl(QStringLiteral("https://github.com/me/dwd"));
+        for (const char *file : {"harbour-dwd-1-1.aarch64.rpm", "dwd-1-1.aarch64.rpm"}) {
+            Asset a;
+            a.name = QString::fromLatin1(file);
+            app.latestAssets << a;
+        }
+        QVERIFY(adoptInstalledPackage(app, [](const QString &) { return true; }, {}));
+        QCOMPARE(app.id, QStringLiteral("harbour-dwd"));
+    }
+
     void namedAsPart()
     {
         QVERIFY(isNamedAsPartOf(QStringLiteral("harbour-foo-data"), QStringLiteral("harbour-foo")));

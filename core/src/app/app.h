@@ -66,6 +66,12 @@ struct App
     bool latestPrerelease = false;
     QList<Asset> latestAssets;  // installable assets for this device
 
+    // Pairs of package names that replace each other (RAWfish's all-in-one
+    // and CLI-only packages, harbour-foo and foo), found when installing: only
+    // the packages themselves tell. While a release has both of a pair, the
+    // user is asked which one to install (see buildChoices()).
+    QList<QStringList> exclusivePackages;
+
     QDateTime lastCheck;
     QString lastError;          // empty when the last check succeeded
     // The source answered but has nothing to install yet: no releases, or

@@ -120,6 +120,11 @@ QJsonObject App::toJson() const
         o.insert(QStringLiteral("acknowledgedVersion"), acknowledgedVersion);
     if (!notifiedVersion.isEmpty())
         o.insert(QStringLiteral("notifiedVersion"), notifiedVersion);
+    QJsonArray exclusive;
+    for (const QStringList &pair : exclusivePackages)
+        exclusive.append(toArray(pair));
+    if (!exclusive.isEmpty())
+        o.insert(QStringLiteral("exclusivePackages"), exclusive);
     if (backgroundFailure.isValid())
         o.insert(QStringLiteral("backgroundFailure"),
                  QJsonObject{{QStringLiteral("version"), backgroundFailure.version},
@@ -170,6 +175,12 @@ Result<App> App::fromJson(const QJsonObject &o)
     app.latestPrerelease = latest.value(QStringLiteral("prerelease")).toBool();
     for (const QJsonValue &a : latest.value(QStringLiteral("assets")).toArray())
         app.latestAssets << assetFromJson(a.toObject());
+
+    for (const QJsonValue &pair : o.value(QStringLiteral("exclusivePackages")).toArray()) {
+        const QStringList names = fromArray(pair);
+        if (names.size() == 2)
+            app.exclusivePackages << names;
+    }
 
     app.lastCheck = dateFromJson(o.value(QStringLiteral("lastCheck")));
     app.lastError = o.value(QStringLiteral("lastError")).toString();
@@ -240,6 +251,7 @@ App App::movedTo(const QString &standardUrl, const QString &sourceId) const
     moved.settings = settings;
     moved.addedAt = addedAt;
     moved.receipt = receipt;
+    moved.exclusivePackages = exclusivePackages;
     // Still the same app: what the user saw and was told stays seen.
     moved.acknowledgedVersion = acknowledgedVersion;
     moved.notifiedVersion = notifiedVersion;

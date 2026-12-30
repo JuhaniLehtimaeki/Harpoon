@@ -77,6 +77,10 @@ HarpoonController::HarpoonController(ControllerEnvironment env, QObject *parent)
     connect(&m_model, &QAbstractItemModel::rowsRemoved, this, &HarpoonController::tokenTargetsChanged);
     connect(&m_model, &QAbstractItemModel::modelReset, this, &HarpoonController::tokenTargetsChanged);
 
+    auto order = [this]() { m_model.setOrder(AppListModel::orderFromName(m_settings->appOrder())); };
+    order();
+    connect(m_settings, &HarpoonSettings::changed, this, order);
+
     // Re-apply the schedule only when its inputs change.
     auto schedule = std::make_shared<QPair<bool, int>>(m_settings->backgroundChecks(), m_settings->checkIntervalHours());
     connect(m_settings, &HarpoonSettings::changed, this, [this, schedule]() {
@@ -623,6 +627,18 @@ void HarpoonController::install(const QString &id, bool reinstall, bool downgrad
                     emit operationFinished(id, false, result.error.message);
                     return;
                 }
+                // Not a failure: a question, asked on the app's page from now on.
+                if (result.error.kind == Error::NeedsChoice) {
+                    if (const AppListModel::Entry *asked = m_model.entry(id)) {
+                        App app = recordToEdit(*asked);
+                        app.exclusivePackages = result.value.app.exclusivePackages;
+                        app.backgroundFailure = BackgroundFailure();
+                        m_model.setInstallProblem(id, QVariantMap()); // of an earlier attempt
+                        storeAndShow(app);
+                    }
+                    emit operationFinished(id, false, tr("%1: choose which package to install on the app's page").arg(shownName));
+                    return;
+                }
                 problem->error = result.error;
                 problem->when = QDateTime::currentDateTimeUtc();
                 m_model.setInstallProblem(id, problemToVariant(*problem));
@@ -841,19 +857,11 @@ void HarpoonController::chooseBuild(const QString &id, const QString &key)
     const AppListModel::Entry *e = m_model.entry(id);
     if (!e || e->busy)
         return;
-    for (const BuildChoice &choice : buildChoices(e->app.latestAssets)) {
+    for (const BuildChoice &choice : buildChoices(e->app)) {
         if (choice.key != key)
             continue;
         App app = recordToEdit(*e);
-        QVariantMap values = app.settings.values();
-        values.insert(QString::fromLatin1(Keys::assetFilterRegEx),
-                      combinedBuildFilter(app.settings.getString(Keys::assetFilterRegEx),
-                                          app.settings.getBool(Keys::invertAssetFilter), choice));
-        if (choice.invert)
-            values.insert(QString::fromLatin1(Keys::invertAssetFilter), true);
-        else
-            values.remove(QString::fromLatin1(Keys::invertAssetFilter));
-        app.settings = AppSettings(values);
+        app.settings = withBuildChoice(app.settings, choice);
         storeAndShow(app);
         // The release's packages through the new filter.
         check(id);
@@ -951,10 +959,16 @@ QVariantMap HarpoonController::appDetails(const QString &id) const
         assets << assetToVariant(asset);
     QString buildPackage;
     QVariantList builds;
-    for (const BuildChoice &choice : buildChoices(a.latestAssets, &buildPackage))
+    // Different packages, or several builds of one.
+    const bool choosePackage = !packageChoices(a.latestAssets, a.exclusivePackages).isEmpty();
+    if (!choosePackage)
+        buildChoices(a.latestAssets, &buildPackage);
+    for (const BuildChoice &choice : buildChoices(a))
         builds << QVariantMap{{QStringLiteral("assetName"), choice.assetName},
                               {QStringLiteral("key"), choice.key},
-                              {QStringLiteral("label"), choice.label}};
+                              {QStringLiteral("label"), choice.label},
+                              {QStringLiteral("installed"), choosePackage && !e->installed.name.isEmpty()
+                                                                && choice.label.split(QStringLiteral(" + ")).contains(e->installed.name)}};
     QString sourceName = a.sourceId;
     QString effectiveSourceId = a.sourceId;
     const auto match = m_registry.match(a.url, a.sourceId);
@@ -992,6 +1006,7 @@ QVariantMap HarpoonController::appDetails(const QString &id) const
         {QStringLiteral("installProblem"), e->installProblem},
         {QStringLiteral("buildPackage"), buildPackage},
         {QStringLiteral("buildChoices"), builds},
+        {QStringLiteral("choosePackage"), choosePackage},
         {QStringLiteral("stateReason"), e->status.reason},
         {QStringLiteral("offeredPackageVersion"), e->status.offeredPackageVersion},
         {QStringLiteral("trackOnly"), a.settings.getBool(Keys::trackOnly)},

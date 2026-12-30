@@ -53,21 +53,24 @@ class TestCli : public QObject
         return o;
     }
 
-    void serve(const QString &tag, const QString &rpm)
+    void serve(const QString &tag, const QStringList &rpms)
     {
-        QFile f(rpm);
-        QVERIFY(f.open(QIODevice::ReadOnly));
-        const QString path = QStringLiteral("/dl/") + QFileInfo(rpm).fileName();
-        const QByteArray body = f.readAll();
-        m_server->routeBody(path, body);
-        const QJsonObject asset{{QStringLiteral("name"), QFileInfo(rpm).fileName()},
-                                {QStringLiteral("browser_download_url"), m_server->url(path)},
-                                {QStringLiteral("size"), body.size()}};
+        QJsonArray assets;
+        for (const QString &rpm : rpms) {
+            QFile f(rpm);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const QString path = QStringLiteral("/dl/") + QFileInfo(rpm).fileName();
+            const QByteArray body = f.readAll();
+            m_server->routeBody(path, body);
+            assets.append(QJsonObject{{QStringLiteral("name"), QFileInfo(rpm).fileName()},
+                                      {QStringLiteral("browser_download_url"), m_server->url(path)},
+                                      {QStringLiteral("size"), body.size()}});
+        }
         const QJsonObject release{{QStringLiteral("tag_name"), tag},
                                   {QStringLiteral("name"), tag},
                                   {QStringLiteral("body"), QStringLiteral("Changes in ") + tag},
                                   {QStringLiteral("published_at"), QStringLiteral("2026-09-01T10:00:00Z")},
-                                  {QStringLiteral("assets"), QJsonArray{asset}}};
+                                  {QStringLiteral("assets"), assets}};
         m_server->routeBody(QStringLiteral("/api/v3/repos/me/tool/releases?per_page=100"),
                             QJsonDocument(QJsonArray{release}).toJson(), "application/json");
     }
@@ -117,7 +120,7 @@ private slots:
         // No PackageKit and no notifications: never the ones of this computer.
         m_env.insert(QStringLiteral("DBUS_SYSTEM_BUS_ADDRESS"), QStringLiteral("unix:path=/nonexistent"));
         m_env.insert(QStringLiteral("DBUS_SESSION_BUS_ADDRESS"), QStringLiteral("unix:path=/nonexistent"));
-        serve(QStringLiteral("v1.0"), m_v1);
+        serve(QStringLiteral("v1.0"), QStringList{m_v1});
     }
 
     void usageAndMistakes()
@@ -146,7 +149,7 @@ private slots:
         QVERIFY(cli({"list"}).out.contains(QLatin1String("up to date")));
         QVERIFY(cli({"add", address(), "--source", "GitHub"}).code != 0); // once is enough
 
-        serve(QStringLiteral("v2.0"), m_v2);
+        serve(QStringLiteral("v2.0"), QStringList{m_v2});
         const Outcome checked = cli({"check"});
         QVERIFY2(checked.code == 0, qPrintable(checked.err));
         QVERIFY2(checked.out.contains(QLatin1String("update available")), qPrintable(checked.out));
@@ -171,6 +174,43 @@ private slots:
         QVERIFY(!apps.first().lastError.isEmpty());
     }
 
+    void backgroundUpdateLeavesAQuestionToTheUser()
+    {
+        // The new release has the app twice, for the store and regular.
+        const QString store2 = m_factory.build(QStringLiteral("harbour-tool"), QStringLiteral("2.0"), QStringLiteral("1"), QStringLiteral("noarch"));
+        QVERIFY(installed(m_v1));
+        QCOMPARE(cli({"add", address(), "--source", "GitHub"}).code, 0);
+        QCOMPARE(cli({"auto-update", "on"}).code, 0);
+        App app = store().load(QStringLiteral("tool")).value;
+        app.receipt.evr = QStringLiteral("1.0-1");
+        app.receipt.version = QStringLiteral("v1.0");
+        QVERIFY(store().save(app).ok());
+        serve(QStringLiteral("v2.0"), QStringList{m_v2, store2});
+
+        const QStringList job{"check", "--quiet", "--auto-update"};
+        const Outcome first = cli(job);
+        QCOMPARE(first.code, 0);
+        app = store().load(QStringLiteral("tool")).value;
+        QCOMPARE(app.exclusivePackages.size(), 1);
+        QVERIFY(!app.backgroundFailure.isValid());
+        const QString file = QStringLiteral("/dl/") + QFileInfo(m_v2).fileName();
+        QCOMPARE(m_server->hits(file), 1);
+        QCOMPARE(cli(job).code, 0);
+        QCOMPARE(m_server->hits(file), 1); // not downloaded to ask again
+
+        // On the command line, with a command for each answer that works as printed.
+        const Outcome asked = cli({"install", "tool"});
+        QCOMPARE(asked.code, 2);
+        const QRegularExpression command(QStringLiteral("  tool:\\n    harpoon-cli set tool '([^']+)' (\\S+)"));
+        const auto m = command.match(asked.err);
+        QVERIFY2(m.hasMatch(), qPrintable(asked.err));
+        QCOMPARE(cli({"set", "tool", m.captured(1), m.captured(2)}).code, 0);
+        QCOMPARE(cli({"check", "tool"}).code, 0);
+        app = store().load(QStringLiteral("tool")).value;
+        QCOMPARE(app.latestAssets.size(), 1);
+        QCOMPARE(app.latestAssets.first().name, QFileInfo(m_v2).fileName());
+    }
+
     void failedBackgroundUpdateIsRememberedNotRepeated()
     {
         QVERIFY(installed(m_v1));
@@ -183,7 +223,7 @@ private slots:
         app.receipt.packageNames = QStringList{QStringLiteral("tool")};
         QVERIFY(store().save(app).ok());
 
-        serve(QStringLiteral("v2.0"), m_v2);
+        serve(QStringLiteral("v2.0"), QStringList{m_v2});
         const QString file = QStringLiteral("/dl/") + QFileInfo(m_v2).fileName();
         const QStringList job{"check", "--notify", "--quiet", "--auto-update"};
         QCOMPARE(cli(job).code, 3); // there is no PackageKit here

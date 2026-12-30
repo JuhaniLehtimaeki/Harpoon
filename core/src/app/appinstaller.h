@@ -34,6 +34,8 @@ class AppInstaller : public QObject
     Q_OBJECT
 public:
     using Progress = std::function<void(const QString &stage, qint64 done, qint64 total)>;
+    // With Error::NeedsChoice, value.app has the exclusivePackages that were
+    // found, to store with the app's record.
     using Done = std::function<void(const Result<InstallResult> &)>;
     // Adjusts each asset download (credentials, headers); see Source::prepareDownload.
     using DownloadPreparer = std::function<void(const Asset &, DownloadRequest &)>;

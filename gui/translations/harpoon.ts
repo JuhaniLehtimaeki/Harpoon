@@ -57,109 +57,109 @@
 <context>
     <name>AddAppDialog</name>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="123"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="124"/>
         <source>Add</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="124"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="125"/>
         <source>Add app</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="153"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="154"/>
         <source>Could not add the app: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="164"/>
         <location filename="../qml/pages/AddAppDialog.qml" line="165"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="166"/>
         <source>Repository URL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="198"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="199"/>
         <source>The address of the app&apos;s repository or releases page, for example on GitHub or Codeberg</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="199"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="200"/>
         <source>%1: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="214"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="215"/>
         <source>Open the app</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="237"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="238"/>
         <source>Scan QR code</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="245"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="246"/>
         <source>Source type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="246"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="247"/>
         <source>Choose a type for self-hosted servers (your own Forgejo or Gitea), Jenkins jobs and RPM repositories</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="248"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="249"/>
         <source>Detect from URL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="261"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="262"/>
         <source>Package name in the repository</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="268"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="269"/>
         <source>Options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="273"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="274"/>
         <source>Include prereleases</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="274"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="275"/>
         <source>Also offer releases the developer marked as prerelease</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="280"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="281"/>
         <source>Track only</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="281"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="282"/>
         <source>Only notify about new releases; nothing is installed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="288"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="289"/>
         <source>Add it anyway</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="289"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="290"/>
         <source>Track the app even though the check failed, for example when it has no release yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="296"/>
         <location filename="../qml/pages/AddAppDialog.qml" line="297"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="298"/>
         <source>Package filter (regular expression)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="304"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="305"/>
         <source>Harpoon picks the RPM for this device (%1) automatically. A filter is only needed when a release contains several packages.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -212,82 +212,87 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="187"/>
+        <location filename="../qml/pages/AppListPage.qml" line="188"/>
         <source>Updates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="187"/>
+        <location filename="../qml/pages/AppListPage.qml" line="189"/>
         <source>Apps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="204"/>
+        <location filename="../qml/pages/AppListPage.qml" line="190"/>
+        <source>Other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AppListPage.qml" line="207"/>
         <source>Update</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="204"/>
+        <location filename="../qml/pages/AppListPage.qml" line="207"/>
         <source>Install</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="209"/>
+        <location filename="../qml/pages/AppListPage.qml" line="212"/>
         <source>Mark as seen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="214"/>
+        <location filename="../qml/pages/AppListPage.qml" line="217"/>
         <source>Check now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="218"/>
+        <location filename="../qml/pages/AppListPage.qml" line="221"/>
         <source>App settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="223"/>
+        <location filename="../qml/pages/AppListPage.qml" line="226"/>
         <source>Stop tracking</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="226"/>
+        <location filename="../qml/pages/AppListPage.qml" line="229"/>
         <source>Stopping tracking</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="280"/>
+        <location filename="../qml/pages/AppListPage.qml" line="283"/>
         <source>No builds yet, waiting for the first one</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="290"/>
+        <location filename="../qml/pages/AppListPage.qml" line="293"/>
         <source>Several builds, tap to choose one</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="300"/>
+        <location filename="../qml/pages/AppListPage.qml" line="303"/>
         <source>Update failed, tap for details</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="301"/>
+        <location filename="../qml/pages/AppListPage.qml" line="304"/>
         <source>Installation failed, tap for details</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="370"/>
+        <location filename="../qml/pages/AppListPage.qml" line="373"/>
         <source>Nothing on the line yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="370"/>
+        <location filename="../qml/pages/AppListPage.qml" line="373"/>
         <source>Checking the new app…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="372"/>
+        <location filename="../qml/pages/AppListPage.qml" line="375"/>
         <source>Pull down to add an app by its link or QR code, from GitHub, Codeberg or another forge</source>
         <translation type="unfinished"></translation>
     </message>
@@ -320,17 +325,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="476"/>
+        <location filename="../qml/pages/AppPage.qml" line="498"/>
         <source>Update</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="476"/>
+        <location filename="../qml/pages/AppPage.qml" line="498"/>
         <source>Install</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="485"/>
+        <location filename="../qml/pages/AppPage.qml" line="507"/>
         <source>Mark as seen</source>
         <translation type="unfinished"></translation>
     </message>
@@ -389,8 +394,18 @@
         <source>Choose a build</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../qml/pages/AppPage.qml" line="386"/>
+        <source>Choose a package</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AppPage.qml" line="396"/>
+        <source>This release has packages that replace each other. Choose the one to install; Harpoon keeps to it in later releases.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
-        <location filename="../qml/pages/AppPage.qml" line="395"/>
+        <location filename="../qml/pages/AppPage.qml" line="397"/>
         <source>This release has %n builds of %1. Choose the one to install; Harpoon keeps to it in later releases.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -398,153 +413,163 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="420"/>
+        <location filename="../qml/pages/AppPage.qml" line="416"/>
+        <source>A name starting with harbour- is usually the version made for the Jolla Store, which can have fewer features.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AppPage.qml" line="441"/>
         <source>Standard build</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="452"/>
+        <location filename="../qml/pages/AppPage.qml" line="442"/>
+        <source>%1 (installed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AppPage.qml" line="474"/>
         <source>Release %1 contains version %2 of the package, which is not newer than the installed one, so it is not offered as an update.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="526"/>
+        <location filename="../qml/pages/AppPage.qml" line="548"/>
         <source>What&apos;s new in %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="527"/>
+        <location filename="../qml/pages/AppPage.qml" line="549"/>
         <source>What&apos;s new</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="550"/>
+        <location filename="../qml/pages/AppPage.qml" line="572"/>
         <source>Show less</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="550"/>
+        <location filename="../qml/pages/AppPage.qml" line="572"/>
         <source>Show all</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="567"/>
+        <location filename="../qml/pages/AppPage.qml" line="589"/>
         <source>Latest release</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="572"/>
-        <location filename="../qml/pages/AppPage.qml" line="611"/>
+        <location filename="../qml/pages/AppPage.qml" line="594"/>
+        <location filename="../qml/pages/AppPage.qml" line="633"/>
         <source>Version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="578"/>
+        <location filename="../qml/pages/AppPage.qml" line="600"/>
         <source>Title</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="583"/>
+        <location filename="../qml/pages/AppPage.qml" line="605"/>
         <source>Published</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="588"/>
+        <location filename="../qml/pages/AppPage.qml" line="610"/>
         <source>Channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="589"/>
+        <location filename="../qml/pages/AppPage.qml" line="611"/>
         <source>Prerelease</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="593"/>
+        <location filename="../qml/pages/AppPage.qml" line="615"/>
         <source>Download size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="599"/>
+        <location filename="../qml/pages/AppPage.qml" line="621"/>
         <source>Package</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="608"/>
+        <location filename="../qml/pages/AppPage.qml" line="630"/>
         <source>Installed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="608"/>
+        <location filename="../qml/pages/AppPage.qml" line="630"/>
         <source>Tracking</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="611"/>
+        <location filename="../qml/pages/AppPage.qml" line="633"/>
         <source>Last seen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="613"/>
+        <location filename="../qml/pages/AppPage.qml" line="635"/>
         <source>Nothing yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="615"/>
+        <location filename="../qml/pages/AppPage.qml" line="637"/>
         <source>Not installed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="619"/>
+        <location filename="../qml/pages/AppPage.qml" line="641"/>
         <source>Vendor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="624"/>
+        <location filename="../qml/pages/AppPage.qml" line="646"/>
         <source>Installed by Harpoon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="630"/>
+        <location filename="../qml/pages/AppPage.qml" line="652"/>
         <source>Build provenance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="631"/>
+        <location filename="../qml/pages/AppPage.qml" line="653"/>
         <source>Signature verified</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="632"/>
+        <location filename="../qml/pages/AppPage.qml" line="654"/>
         <source>Reported by GitHub</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="633"/>
+        <location filename="../qml/pages/AppPage.qml" line="655"/>
         <source>No attestation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="634"/>
+        <location filename="../qml/pages/AppPage.qml" line="656"/>
         <source>Could not check</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="637"/>
+        <location filename="../qml/pages/AppPage.qml" line="659"/>
         <source>Source</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="640"/>
+        <location filename="../qml/pages/AppPage.qml" line="662"/>
         <source>Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="644"/>
+        <location filename="../qml/pages/AppPage.qml" line="666"/>
         <source>Last check</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="645"/>
+        <location filename="../qml/pages/AppPage.qml" line="667"/>
         <source>Never</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1009,136 +1034,141 @@
 <context>
     <name>Harpoon::HarpoonController</name>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="321"/>
-        <location filename="../src/harpooncontroller.cpp" line="883"/>
+        <location filename="../src/harpooncontroller.cpp" line="326"/>
+        <location filename="../src/harpooncontroller.cpp" line="916"/>
         <source>The app was changed in the background; try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="344"/>
+        <location filename="../src/harpooncontroller.cpp" line="349"/>
         <source>Unknown source type: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="420"/>
+        <location filename="../src/harpooncontroller.cpp" line="447"/>
         <source>Already tracked as %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="445"/>
+        <location filename="../src/harpooncontroller.cpp" line="472"/>
         <source>Added %1. No builds yet: Harpoon will offer it as soon as they are published.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="519"/>
-        <location filename="../src/harpooncontroller.cpp" line="864"/>
+        <location filename="../src/harpooncontroller.cpp" line="546"/>
+        <location filename="../src/harpooncontroller.cpp" line="897"/>
         <source>Checking</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="568"/>
-        <location filename="../src/harpooncontroller.cpp" line="753"/>
+        <location filename="../src/harpooncontroller.cpp" line="595"/>
+        <location filename="../src/harpooncontroller.cpp" line="792"/>
         <source>%1 is busy: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="573"/>
+        <location filename="../src/harpooncontroller.cpp" line="600"/>
         <source>Preparing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="615"/>
-        <location filename="../src/harpooncontroller.cpp" line="618"/>
+        <location filename="../src/harpooncontroller.cpp" line="639"/>
+        <source>%1: choose which package to install on the app&apos;s page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/harpooncontroller.cpp" line="654"/>
+        <location filename="../src/harpooncontroller.cpp" line="657"/>
         <source>Installed %1 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="628"/>
+        <location filename="../src/harpooncontroller.cpp" line="667"/>
         <source>This package is also tracked as &quot;%1&quot;; remove one of the two.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="674"/>
+        <location filename="../src/harpooncontroller.cpp" line="713"/>
         <source>The package could not be downloaded. Check the connection and try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="676"/>
+        <location filename="../src/harpooncontroller.cpp" line="715"/>
         <source>The downloaded package does not match the checksum its developer published. Try again; if it happens again, tell the app&apos;s developer.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="679"/>
+        <location filename="../src/harpooncontroller.cpp" line="718"/>
         <source>Harpoon could not confirm who built this package, and the app&apos;s settings refuse packages that are not verified. Tell the app&apos;s developer, or change Check build provenance in the app&apos;s settings.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="682"/>
+        <location filename="../src/harpooncontroller.cpp" line="721"/>
         <source>The release&apos;s package has a different name from the installed one. If the app was renamed, turn on Allow a different package name in the app&apos;s advanced settings and try again; otherwise tell the app&apos;s developer.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="688"/>
+        <location filename="../src/harpooncontroller.cpp" line="727"/>
         <source>The release&apos;s package does not fit this phone or could not be read. This is most likely for the app&apos;s developer to fix: send them the report below.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="691"/>
+        <location filename="../src/harpooncontroller.cpp" line="730"/>
         <source>The system did not let Harpoon install the package. Check that Settings &gt; Untrusted software allows installing it, then try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="694"/>
+        <location filename="../src/harpooncontroller.cpp" line="733"/>
         <source>Another installation was running. Wait for it to finish and try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="697"/>
+        <location filename="../src/harpooncontroller.cpp" line="736"/>
         <source>The package&apos;s version does not fit the installed one. Try Reinstall on the app&apos;s page.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="699"/>
+        <location filename="../src/harpooncontroller.cpp" line="738"/>
         <source>The package manager did not install the package. The report below says why; if it does not help, send it to Harpoon&apos;s maintainer.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="729"/>
+        <location filename="../src/harpooncontroller.cpp" line="768"/>
         <source>Downloading %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="731"/>
+        <location filename="../src/harpooncontroller.cpp" line="770"/>
         <source>Verifying %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="733"/>
+        <location filename="../src/harpooncontroller.cpp" line="772"/>
         <source>Installing %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="735"/>
+        <location filename="../src/harpooncontroller.cpp" line="774"/>
         <source>Checking packages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="758"/>
+        <location filename="../src/harpooncontroller.cpp" line="797"/>
         <source>Uninstalling</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="768"/>
+        <location filename="../src/harpooncontroller.cpp" line="807"/>
         <source>Uninstalled %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="854"/>
+        <location filename="../src/harpooncontroller.cpp" line="887"/>
         <source>The app is busy; try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="1018"/>
+        <location filename="../src/harpooncontroller.cpp" line="1058"/>
         <source>Cannot read %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1276,12 +1306,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="216"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="241"/>
         <source>Import backup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="197"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="222"/>
         <source>Export backup</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1345,86 +1375,116 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="114"/>
-        <source>Installing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="118"/>
-        <source>Install with</source>
+        <source>App list</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="120"/>
-        <source>Installs without asking. Harpoon must run with the privileged group, which the app launcher provides.</source>
+        <source>Sort apps by</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="121"/>
-        <source>The system asks you to confirm each installation. Allow untrusted software must be enabled in Settings.</source>
+        <source>Apps with updates are always first</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="125"/>
-        <source>PackageKit</source>
+        <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="129"/>
+        <source>Developer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="133"/>
+        <source>Newest release</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="139"/>
+        <source>Installing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="143"/>
+        <source>Install with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="145"/>
+        <source>Installs without asking. Harpoon must run with the privileged group, which the app launcher provides.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="146"/>
+        <source>The system asks you to confirm each installation. Allow untrusted software must be enabled in Settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="150"/>
+        <source>PackageKit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="154"/>
         <source>System installer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="135"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="160"/>
         <source>Access tokens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="138"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="163"/>
         <source>Optional. A token raises GitHub&apos;s limit of 60 checks per hour and allows private repositories. Self-hosted servers get their own field once you track an app on them. Tokens are stored unencrypted in Harpoon&apos;s private settings file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="152"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="177"/>
         <source>Create a GitHub token</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="166"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="191"/>
         <source>%1 token</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="181"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="206"/>
         <source>Backup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="184"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="209"/>
         <source>A backup lists your apps with their settings, so you can add them all again after a reinstall or on another phone. It is saved in Documents; access tokens are left out.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="201"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="226"/>
         <source>Saved %1 in Documents</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="220"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="245"/>
         <source>Device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="223"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="248"/>
         <source>Architecture</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="227"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="252"/>
         <source>SailfishOS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="228"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="253"/>
         <source>Unknown</source>
         <translation type="unfinished"></translation>
     </message>

@@ -16,6 +16,7 @@ namespace Harpoon {
 namespace {
 
 const QString kWordsStart = QStringLiteral("(?i)[-_.+~](");
+const QString kArches = QStringLiteral("aarch64|armv7hl|armv7l|armv7tnhl|i486|i586|i686|x86_64|noarch");
 const QString kFolderEnd = QStringLiteral("([-_.+~][^/]*)?/[^/]*$");
 
 // A filter that names files (or addresses) of one release.
@@ -107,8 +108,7 @@ QString packageNameOf(const QString &fileName)
 RpmFileName parseRpmFileName(const QString &fileName)
 {
     static const QRegularExpression pattern(
-        QStringLiteral("^(.+)-([^-]+)-([^-]+)\\.(aarch64|armv7hl|armv7l|armv7tnhl|i486|i586|i686|x86_64|noarch)"
-                       "(?:[-_.][^/]*)?\\.rpm$"));
+        QStringLiteral("^(.+)-([^-]+)-([^-]+)\\.(%1)(?:[-_.][^/]*)?\\.rpm$").arg(kArches));
     RpmFileName out;
     const auto m = pattern.match(QFileInfo(fileName).fileName());
     if (!m.hasMatch())
@@ -206,6 +206,89 @@ QList<BuildChoice> buildChoices(const QList<Asset> &assets, QString *packageName
         choices << c;
     }
     return choices;
+}
+
+QList<BuildChoice> packageChoices(const QList<Asset> &assets, const QList<QStringList> &exclusivePackages)
+{
+    QMap<QString, QList<Asset>> byPackage;
+    for (const Asset &asset : assets) {
+        const QString name = parseRpmFileName(asset.name).name;
+        if (!name.isEmpty())
+            byPackage[name] << asset;
+    }
+    QMap<QString, QSet<QString>> excludes;
+    for (const QStringList &pair : exclusivePackages) {
+        if (pair.size() != 2 || pair.at(0) == pair.at(1) || !byPackage.contains(pair.at(0)) || !byPackage.contains(pair.at(1)))
+            continue;
+        excludes[pair.at(0)].insert(pair.at(1));
+        excludes[pair.at(1)].insert(pair.at(0));
+    }
+    if (excludes.isEmpty())
+        return {};
+
+    // One question at a time: the packages connected to the first one.
+    QStringList related{excludes.firstKey()};
+    for (int i = 0; i < related.size(); ++i)
+        for (const QString &other : excludes.value(related.at(i)))
+            if (!related.contains(other))
+                related << other;
+    related.sort();
+
+    // Packages that exclude the same ones go together (a CLI and a GUI that
+    // both exclude the all-in-one package).
+    QList<QSet<QString>> leaveOut;
+    QList<QStringList> kept;
+    for (const QString &name : related) {
+        const int same = leaveOut.indexOf(excludes.value(name));
+        if (same >= 0) {
+            kept[same] << name;
+        } else {
+            leaveOut << excludes.value(name);
+            kept << QStringList{name};
+        }
+    }
+
+    QList<BuildChoice> choices;
+    for (int i = 0; i < kept.size(); ++i) {
+        BuildChoice c;
+        QStringList files;
+        for (const QString &name : kept.at(i))
+            for (const Asset &a : byPackage.value(name)) {
+                files << a.name;
+                if (c.key.isEmpty())
+                    c.key = a.url;
+            }
+        c.assetName = files.join(QStringLiteral(", "));
+        c.label = kept.at(i).join(QStringLiteral(" + "));
+        QStringList names;
+        for (const QString &name : leaveOut.at(i))
+            names << QRegularExpression::escape(name);
+        names.sort();
+        // The whole package name, whatever its version: "foo" is neither
+        // "harbour-foo" nor "foo-data".
+        c.filter = QStringLiteral("^(?:%1)-[^-]+-[^-]+\\.(?:%2)[-_.]").arg(names.join(QLatin1Char('|')), kArches);
+        c.invert = true;
+        choices << c;
+    }
+    return choices;
+}
+
+QList<BuildChoice> buildChoices(const App &app)
+{
+    const QList<BuildChoice> packages = packageChoices(app.latestAssets, app.exclusivePackages);
+    return packages.isEmpty() ? buildChoices(app.latestAssets) : packages;
+}
+
+AppSettings withBuildChoice(const AppSettings &settings, const BuildChoice &choice)
+{
+    QVariantMap values = settings.values();
+    values.insert(QString::fromLatin1(Keys::assetFilterRegEx),
+                  combinedBuildFilter(settings.getString(Keys::assetFilterRegEx), settings.getBool(Keys::invertAssetFilter), choice));
+    if (choice.invert)
+        values.insert(QString::fromLatin1(Keys::invertAssetFilter), true);
+    else
+        values.remove(QString::fromLatin1(Keys::invertAssetFilter));
+    return AppSettings(values);
 }
 
 QString combinedBuildFilter(const QString &current, bool currentInvert, const BuildChoice &choice)

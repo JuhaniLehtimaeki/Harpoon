@@ -220,6 +220,56 @@ private slots:
         QCOMPARE(left.at(1).name, QStringLiteral("a-b-1-1.aarch64-x.rpm"));
     }
 
+    void packageChoiceSets()
+    {
+        const QList<Asset> assets = releaseAssets({"r-all-1-1.aarch64.rpm", "r-cli-1-1.aarch64.rpm", "r-gui-1-1.aarch64.rpm",
+                                                   "r-all-data-1-1.noarch.rpm"});
+        // The all-in-one package replaces two that go together.
+        const QList<QStringList> pairs{{"r-all", "r-cli"}, {"r-all", "r-gui"}, {"r-all", "gone"}};
+        const QList<BuildChoice> choices = packageChoices(assets, pairs);
+        QCOMPARE(choices.size(), 2);
+        QCOMPARE(choices.at(0).label, QStringLiteral("r-all"));
+        QCOMPARE(choices.at(1).label, QStringLiteral("r-cli + r-gui"));
+        DeviceInfo device;
+        device.arch = QStringLiteral("aarch64");
+        // A package whose name only starts the same is not left out.
+        QStringList names;
+        for (const Asset &a : afterChoice(assets, choices.at(1), device))
+            names << a.name;
+        QCOMPARE(names, (QStringList{"r-cli-1-1.aarch64.rpm", "r-gui-1-1.aarch64.rpm", "r-all-data-1-1.noarch.rpm"}));
+        QCOMPARE(afterChoice(assets, choices.at(0), device).size(), 2);
+        // The next release keeps to the choice.
+        const QList<Asset> next = releaseAssets({"r-all-2.1~rc1-3.sfos5.aarch64.rpm", "r-cli-2.1~rc1-3.sfos5.aarch64.rpm"});
+        QCOMPARE(afterChoice(next, choices.at(0), device).value(0).name, next.at(0).name);
+        QCOMPARE(afterChoice(next, choices.at(0), device).size(), 1);
+        // Only one of them left, or none of the pairs here: nothing to ask.
+        QVERIFY(packageChoices(releaseAssets({"r-all-1-1.aarch64.rpm"}), pairs).isEmpty());
+        QVERIFY(packageChoices(assets, {}).isEmpty());
+        QVERIFY(packageChoices(assets, {{"r-all"}, {"r-all", "r-all"}}).isEmpty()); // damaged records
+    }
+
+    void independentQuestionsEnd()
+    {
+        // Two unrelated pairs, and two builds of one of the packages.
+        App app = App::fromUrl(QStringLiteral("https://github.com/o/r"));
+        const QList<Asset> assets = releaseAssets({"a-1-1.aarch64.rpm", "b-1-1.aarch64.rpm", "c-1-1.aarch64-x.rpm",
+                                                   "c-1-1.aarch64-y.rpm", "d-1-1.aarch64.rpm"});
+        app.exclusivePackages = {{"a", "b"}, {"c", "d"}};
+        DeviceInfo device;
+        device.arch = QStringLiteral("aarch64");
+        app.latestAssets = assets;
+        int asked = 0;
+        while (!Harpoon::buildChoices(app).isEmpty()) {
+            QVERIFY2(++asked <= 3, "the choices never end");
+            app.settings = withBuildChoice(app.settings, Harpoon::buildChoices(app).first());
+            app.latestAssets = filterAssets(assets, app.settings, device).value;
+        }
+        QCOMPARE(asked, 3);
+        QCOMPARE(app.latestAssets.size(), 2);
+        QCOMPARE(app.latestAssets.at(0).name, QStringLiteral("a-1-1.aarch64.rpm"));
+        QCOMPARE(app.latestAssets.at(1).name, QStringLiteral("c-1-1.aarch64-x.rpm"));
+    }
+
     void combinedFilters()
     {
         BuildChoice words;

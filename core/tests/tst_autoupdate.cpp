@@ -45,6 +45,15 @@ private slots:
         upToDate.state = UpdateState::UpToDate;
         QVERIFY(!autoUpdateEligible(installedApp(), upToDate));
 
+        // Packages that replace each other: the user has to choose.
+        App choosing = installedApp();
+        Asset other;
+        other.name = QStringLiteral("tool-1.1-1.aarch64.rpm");
+        choosing.latestAssets << other;
+        choosing.exclusivePackages = {{QStringLiteral("harbour-tool"), QStringLiteral("tool")}};
+        QVERIFY(!autoUpdateEligible(choosing, updateAvailable(), &why));
+        QCOMPARE(why, QStringLiteral("several builds to choose from"));
+
         App trackOnly = installedApp();
         trackOnly.settings.set(Keys::trackOnly, true);
         QVERIFY(!autoUpdateEligible(trackOnly, updateAvailable(), &why));

@@ -126,6 +126,10 @@ public:
    the app requires, directly or through another package of the release (`harbour-steps`
    requires `sensorlogd`), and parts named without the app's `harbour-`. An unrelated noarch
    package next to a native app is left out with a warning; a native one stops the install.
+   Packages that replace each other are never installed together: one conflicts with the other,
+   or they are `harbour-foo` and `foo` and neither requires the other. Only the packages tell, so
+   the first install downloads them, stores the pairs with the app (`exclusivePackages`) and the
+   app's page asks which one to install. The answer becomes the package filter.
 3. **SFOS tag** (optional): prefer assets whose name contains the matching tag. Matching
    means the highest `sfosX.Y` that is ≤ the device's VERSION_ID, for each package name.
 4. **Ties:** if more than one asset remains, ask the user and remember the choice

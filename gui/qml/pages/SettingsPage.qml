@@ -111,6 +111,31 @@ Page {
                 onClicked: harpoon.settings.autoUpdate = !checked
             }
 
+            SectionHeader { text: qsTr("App list") }
+
+            ComboBox {
+                readonly property var _orders: ["name", "author", "date"]
+
+                width: parent.width
+                label: qsTr("Sort apps by")
+                description: qsTr("Apps with updates are always first")
+                currentIndex: Math.max(0, _orders.indexOf(harpoon.settings.appOrder))
+                menu: ContextMenu {
+                    MenuItem {
+                        text: qsTr("Name")
+                        onClicked: harpoon.settings.appOrder = "name"
+                    }
+                    MenuItem {
+                        text: qsTr("Developer")
+                        onClicked: harpoon.settings.appOrder = "author"
+                    }
+                    MenuItem {
+                        text: qsTr("Newest release")
+                        onClicked: harpoon.settings.appOrder = "date"
+                    }
+                }
+            }
+
             SectionHeader { text: qsTr("Installing") }
 
             ComboBox {

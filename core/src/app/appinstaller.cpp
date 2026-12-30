@@ -29,28 +29,46 @@ struct InstallJob
 
 namespace {
 
-// What tells packages apart that exclude each other: their names without what
-// they all start with ("rawfish-ir-all-in-one", "rawfish-ir-cli-only" ->
-// "all-in-one", "cli-only").
-QStringList distinguishingParts(const QStringList &names)
+// Which of the packages replace each other, as pairs of names: one conflicts
+// with something the other provides, or they are the Jolla Store and the
+// regular package of one app (harbour-foo and foo).
+QList<QStringList> exclusivePairs(const QList<RpmInfo> &packages, const QList<RpmRelations> &relations)
 {
-    int common = 0;
-    for (int len = 1; len <= names.first().size(); ++len) {
-        const QString prefix = names.first().left(len);
-        bool all = true;
-        for (const QString &n : names)
-            all = all && n.startsWith(prefix);
-        if (!all)
-            break;
-        common = len;
-    }
-    // Back to the last "-" so that whole words stay.
-    const int dash = names.first().left(common).lastIndexOf(QLatin1Char('-'));
-    const int cut = dash >= 0 ? dash + 1 : 0;
-    QStringList parts;
-    for (const QString &n : names)
-        parts << n.mid(cut);
-    return parts;
+    // Whether a needs b, for something that a does not bring itself.
+    auto needs = [&relations](int a, int b) {
+        for (const QString &r : relations.at(a).requirements)
+            if (relations.at(b).provides.contains(r) && !relations.at(a).provides.contains(r))
+                return true;
+        return false;
+    };
+    const QString prefix = QStringLiteral("harbour-");
+    // Packages in both forms. When one form needs the other, they are an app
+    // and its part.
+    QList<int> store, regular;
+    for (int i = 0; i < packages.size(); ++i)
+        for (int j = 0; j < packages.size(); ++j)
+            if (packages.at(i).name == prefix + packages.at(j).name && !needs(i, j) && !needs(j, i)) {
+                store << i;
+                regular << j;
+            }
+    QList<QStringList> pairs;
+    auto add = [&pairs, &packages](int a, int b) {
+        QStringList pair{packages.at(a).name, packages.at(b).name};
+        pair.sort();
+        if (!pairs.contains(pair))
+            pairs << pair;
+    };
+    // All of one form against all of the other: harbour-foo and
+    // harbour-foo-data, or foo and foo-data.
+    for (int i : store)
+        for (int j : regular)
+            add(i, j);
+    for (int i = 0; i < packages.size(); ++i)
+        for (int j = 0; j < packages.size(); ++j)
+            for (const QString &c : relations.at(i).conflicts)
+                if (i != j && relations.at(j).provides.contains(c))
+                    add(i, j);
+    return pairs;
 }
 
 Result<InstallResult> fail(Error::Kind kind, const QString &message)
@@ -96,9 +114,12 @@ int AppInstaller::mainPackageIndex(const QList<RpmInfo> &packages, const QString
         if (prefixOfAll)
             return i;
     }
-    for (int i = 0; i < packages.size(); ++i)
-        if (packages.at(i).name.compare(repoName, Qt::CaseInsensitive) == 0)
-            return i;
+    // harbour-foo before foo: when a release has both to install, foo is a
+    // part that harbour-foo needs (see exclusivePairs()).
+    for (const QString &name : {QStringLiteral("harbour-") + repoName, repoName})
+        for (int i = 0; i < packages.size(); ++i)
+            if (packages.at(i).name.compare(name, Qt::CaseInsensitive) == 0)
+                return i;
     int launcher = -1;
     for (int i = 0; i < hasLauncher.size() && i < packages.size(); ++i) {
         if (!hasLauncher.at(i))
@@ -121,6 +142,13 @@ void AppInstaller::install(const App &app, const InstallOptions &options, Progre
         return;
     }
     // Known from the file names: no need to download them all to find out.
+    if (!packageChoices(app.latestAssets, app.exclusivePackages).isEmpty()) {
+        Result<InstallResult> result = fail(Error::NeedsChoice, QStringLiteral("The release of %1 has packages that replace each "
+                                                                               "other; choose one on the app's page").arg(app.name));
+        result.value.app = app;
+        done(result);
+        return;
+    }
     QString builtTwice;
     if (!buildChoices(app.latestAssets, &builtTwice).isEmpty()) {
         done(fail(Error::InvalidSetting,
@@ -246,8 +274,7 @@ void AppInstaller::verifyAndInstall(std::shared_ptr<InstallJob> job)
         packages << info.value;
     }
 
-    // Packages that exclude each other (RAWfish's all-in-one and CLI-only
-    // builds): the package manager refuses them together after the download.
+    // Packages that replace each other: only one of them can be meant.
     QList<RpmRelations> relations;
     if (packages.size() > 1) {
         for (int i = 0; i < job->files.size(); ++i) {
@@ -256,26 +283,26 @@ void AppInstaller::verifyAndInstall(std::shared_ptr<InstallJob> job)
             r.provides << packages.at(i).name;
             relations << r;
         }
-        QStringList exclusive;
-        for (int i = 0; i < packages.size(); ++i)
-            for (int j = 0; j < packages.size(); ++j) {
-                if (i == j)
-                    continue;
-                for (const QString &c : relations.at(i).conflicts)
-                    if (relations.at(j).provides.contains(c)) {
-                        if (!exclusive.contains(packages.at(i).name))
-                            exclusive << packages.at(i).name;
-                        if (!exclusive.contains(packages.at(j).name))
-                            exclusive << packages.at(j).name;
-                    }
-            }
-        if (exclusive.size() > 1) {
-            exclusive.sort();
-            const QStringList parts = distinguishingParts(exclusive);
-            abort(fail(Error::InvalidSetting,
-                       QStringLiteral("The release has packages that cannot be installed together: %1. Choose one "
-                                      "with a package filter in the app's settings, for example \"%2\".")
-                           .arg(exclusive.join(QStringLiteral(" and ")), parts.join(QStringLiteral("\" or \"")))));
+        const QList<QStringList> pairs = exclusivePairs(packages, relations);
+        if (!pairs.isEmpty()) {
+            Result<InstallResult> result;
+            result.value.app = job->app;
+            result.value.app.exclusivePackages = pairs;
+            QStringList names;
+            for (const QStringList &pair : pairs)
+                for (const QString &name : pair)
+                    if (!names.contains(name))
+                        names << name;
+            names.sort();
+            // The files may be named so that a filter cannot tell them apart.
+            const bool canChoose = !buildChoices(result.value.app).isEmpty();
+            result.error = Error::make(
+                canChoose ? Error::NeedsChoice : Error::InvalidSetting,
+                (canChoose ? QStringLiteral("The release has packages that replace each other: %1. Choose one on the app's page")
+                           : QStringLiteral("The release has packages that replace each other: %1. Set a package filter in the "
+                                            "app's settings that keeps one of them"))
+                    .arg(names.join(QStringLiteral(", "))));
+            abort(result);
             return;
         }
     }

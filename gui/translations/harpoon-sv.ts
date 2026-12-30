@@ -57,109 +57,109 @@
 <context>
     <name>AddAppDialog</name>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="214"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="215"/>
         <source>Open the app</source>
         <translation>Öppna appen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="105"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="124"/>
         <source>Add</source>
         <translation>Lägg till</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="106"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="125"/>
         <source>Add app</source>
         <translation>Lägg till app</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="135"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="154"/>
         <source>Could not add the app: %1</source>
         <translation>Kunde inte lägga till appen: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="146"/>
-        <location filename="../qml/pages/AddAppDialog.qml" line="147"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="165"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="166"/>
         <source>Repository URL</source>
         <translation>URL till kodarkiv</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="180"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="199"/>
         <source>The address of the app&apos;s repository or releases page, for example on GitHub or Codeberg</source>
         <translation>Adress till appens kodarkiv eller sidan för utgåvor, t.ex. på GitHub eller Codeberg.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="181"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="200"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="204"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="238"/>
         <source>Scan QR code</source>
         <translation>Skanna QR-kod</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="212"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="246"/>
         <source>Source type</source>
         <translation>Källtyp</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="213"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="247"/>
         <source>Choose a type for self-hosted servers (your own Forgejo or Gitea), Jenkins jobs and RPM repositories</source>
         <translation>Välj en typ för egendriftade servrar (din egen Forgejo eller Gitea), Jenkins-jobb och RPM-arkiv.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="215"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="249"/>
         <source>Detect from URL</source>
         <translation>Identifiera utifrån URL</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="228"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="262"/>
         <source>Package name in the repository</source>
         <translation>Paketnamn i kodarkivet</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="235"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="269"/>
         <source>Options</source>
         <translation>Alternativ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="240"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="274"/>
         <source>Include prereleases</source>
         <translation>Inkludera förutgåvor</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="241"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="275"/>
         <source>Also offer releases the developer marked as prerelease</source>
         <translation>Erbjud också utgåvor som utvecklare markerat som förutgåva</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="247"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="281"/>
         <source>Track only</source>
         <translation>Bevaka endast</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="248"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="282"/>
         <source>Only notify about new releases; nothing is installed</source>
         <translation>Meddela endast om nya utgåvor. Inget installeras.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="255"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="289"/>
         <source>Add it anyway</source>
         <translation>Lägg till ändå</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="256"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="290"/>
         <source>Track the app even though the check failed, for example when it has no release yet</source>
         <translation>Bevaka appen även om kontrollen misslyckades, t.ex. när den ännu inte har släppts.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="263"/>
-        <location filename="../qml/pages/AddAppDialog.qml" line="264"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="297"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="298"/>
         <source>Package filter (regular expression)</source>
         <translation>Paketfilter (regular expression)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="271"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="305"/>
         <source>Harpoon picks the RPM for this device (%1) automatically. A filter is only needed when a release contains several packages.</source>
         <translation>Harpoon väljer automatiskt RPM för den här enheten (%1). Ett filter behövs endast när en utgåva innehåller flera paket.</translation>
     </message>
@@ -212,82 +212,87 @@
         <translation>Sök efter uppdateringar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="187"/>
+        <location filename="../qml/pages/AppListPage.qml" line="188"/>
         <source>Updates</source>
         <translation>Uppdateringar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="187"/>
+        <location filename="../qml/pages/AppListPage.qml" line="189"/>
         <source>Apps</source>
         <translation>Appar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="204"/>
+        <location filename="../qml/pages/AppListPage.qml" line="190"/>
+        <source>Other</source>
+        <translation>Övriga</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AppListPage.qml" line="207"/>
         <source>Update</source>
         <translation>Uppdatera</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="204"/>
+        <location filename="../qml/pages/AppListPage.qml" line="207"/>
         <source>Install</source>
         <translation>Installera</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="209"/>
+        <location filename="../qml/pages/AppListPage.qml" line="212"/>
         <source>Mark as seen</source>
         <translation>Märk som sedd</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="214"/>
+        <location filename="../qml/pages/AppListPage.qml" line="217"/>
         <source>Check now</source>
         <translation>Kolla nu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="218"/>
+        <location filename="../qml/pages/AppListPage.qml" line="221"/>
         <source>App settings</source>
         <translation>Appinställningar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="223"/>
+        <location filename="../qml/pages/AppListPage.qml" line="226"/>
         <source>Stop tracking</source>
         <translation>Sluta bevaka</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="226"/>
+        <location filename="../qml/pages/AppListPage.qml" line="229"/>
         <source>Stopping tracking</source>
         <translation>Stoppar bevakning</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="280"/>
+        <location filename="../qml/pages/AppListPage.qml" line="283"/>
         <source>No builds yet, waiting for the first one</source>
         <translation>Inga utgåvor ännu, väntar på den första.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="290"/>
+        <location filename="../qml/pages/AppListPage.qml" line="293"/>
         <source>Several builds, tap to choose one</source>
         <translation>Flera utgåvor, tryck för att välja en.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="300"/>
+        <location filename="../qml/pages/AppListPage.qml" line="303"/>
         <source>Update failed, tap for details</source>
         <translation>Uppdatering misslyckades, tryck för detaljerad info.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="301"/>
+        <location filename="../qml/pages/AppListPage.qml" line="304"/>
         <source>Installation failed, tap for details</source>
         <translation>Installation misslyckades, tryck för detaljerad info.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="370"/>
+        <location filename="../qml/pages/AppListPage.qml" line="373"/>
         <source>Nothing on the line yet</source>
         <translation>Inget på linjen ännu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="370"/>
+        <location filename="../qml/pages/AppListPage.qml" line="373"/>
         <source>Checking the new app…</source>
         <translation>Kollar den nya appen…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppListPage.qml" line="372"/>
+        <location filename="../qml/pages/AppListPage.qml" line="375"/>
         <source>Pull down to add an app by its link or QR code, from GitHub, Codeberg or another forge</source>
         <translation>Dra ner för att lägga till en app via dess länk eller QR-kod, från GitHub, Codeberg eller en annat kodarkiv.</translation>
     </message>
@@ -320,17 +325,17 @@
         <translation>Kolla nu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="476"/>
+        <location filename="../qml/pages/AppPage.qml" line="498"/>
         <source>Update</source>
         <translation>Uppdatera</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="476"/>
+        <location filename="../qml/pages/AppPage.qml" line="498"/>
         <source>Install</source>
         <translation>Installera</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="485"/>
+        <location filename="../qml/pages/AppPage.qml" line="507"/>
         <source>Mark as seen</source>
         <translation>Märk som sedd</translation>
     </message>
@@ -389,8 +394,18 @@
         <source>Choose a build</source>
         <translation>Välj en utgåva</translation>
     </message>
+    <message>
+        <location filename="../qml/pages/AppPage.qml" line="386"/>
+        <source>Choose a package</source>
+        <translation>Välj ett paket</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AppPage.qml" line="396"/>
+        <source>This release has packages that replace each other. Choose the one to install; Harpoon keeps to it in later releases.</source>
+        <translation>Den här utgåvan har paket som ersätter varandra. Välj vilket som ska installeras; Harpoon håller sig till det i senare utgåvor.</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../qml/pages/AppPage.qml" line="395"/>
+        <location filename="../qml/pages/AppPage.qml" line="397"/>
         <source>This release has %n builds of %1. Choose the one to install; Harpoon keeps to it in later releases.</source>
         <translation>
             <numerusform>Den här versionen har %n utgåva av %1. Välj vilken du vill installera; Harpoon håller sig till den i senare versioner.</numerusform>
@@ -398,153 +413,163 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="420"/>
+        <location filename="../qml/pages/AppPage.qml" line="416"/>
+        <source>A name starting with harbour- is usually the version made for the Jolla Store, which can have fewer features.</source>
+        <translation>Ett namn som börjar med harbour- är oftast versionen för Jolla-butiken, som kan ha färre funktioner.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AppPage.qml" line="441"/>
         <source>Standard build</source>
         <translation>Standardutgåva</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="452"/>
+        <location filename="../qml/pages/AppPage.qml" line="442"/>
+        <source>%1 (installed)</source>
+        <translation>%1 (installerat)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AppPage.qml" line="474"/>
         <source>Release %1 contains version %2 of the package, which is not newer than the installed one, so it is not offered as an update.</source>
         <translation>Utgåva %1 innehåller version %2 av paketet, vilket inte är nyare än den installerade, så den erbjuds inte som en uppdatering.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="526"/>
+        <location filename="../qml/pages/AppPage.qml" line="548"/>
         <source>What&apos;s new in %1</source>
         <translation>Vad är nytt i %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="527"/>
+        <location filename="../qml/pages/AppPage.qml" line="549"/>
         <source>What&apos;s new</source>
         <translation>Vad är nytt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="550"/>
+        <location filename="../qml/pages/AppPage.qml" line="572"/>
         <source>Show less</source>
         <translation>Visa mindre</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="550"/>
+        <location filename="../qml/pages/AppPage.qml" line="572"/>
         <source>Show all</source>
         <translation>Visa allt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="567"/>
+        <location filename="../qml/pages/AppPage.qml" line="589"/>
         <source>Latest release</source>
         <translation>Senaste utgåva</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="572"/>
-        <location filename="../qml/pages/AppPage.qml" line="611"/>
+        <location filename="../qml/pages/AppPage.qml" line="594"/>
+        <location filename="../qml/pages/AppPage.qml" line="633"/>
         <source>Version</source>
         <translation>Version</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="578"/>
+        <location filename="../qml/pages/AppPage.qml" line="600"/>
         <source>Title</source>
         <translation>Namn</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="583"/>
+        <location filename="../qml/pages/AppPage.qml" line="605"/>
         <source>Published</source>
         <translation>Publicerad</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="588"/>
+        <location filename="../qml/pages/AppPage.qml" line="610"/>
         <source>Channel</source>
         <translation>Kanal</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="589"/>
+        <location filename="../qml/pages/AppPage.qml" line="611"/>
         <source>Prerelease</source>
         <translation>Förutgåva</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="593"/>
+        <location filename="../qml/pages/AppPage.qml" line="615"/>
         <source>Download size</source>
         <translation>Nedladdningsstorlek</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="599"/>
+        <location filename="../qml/pages/AppPage.qml" line="621"/>
         <source>Package</source>
         <translation>Paket</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="608"/>
+        <location filename="../qml/pages/AppPage.qml" line="630"/>
         <source>Installed</source>
         <translation>Installerad</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="608"/>
+        <location filename="../qml/pages/AppPage.qml" line="630"/>
         <source>Tracking</source>
         <translation>Bevakning</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="611"/>
+        <location filename="../qml/pages/AppPage.qml" line="633"/>
         <source>Last seen</source>
         <translation>Senast sedd</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="613"/>
+        <location filename="../qml/pages/AppPage.qml" line="635"/>
         <source>Nothing yet</source>
         <translation>Inget ännu</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="615"/>
+        <location filename="../qml/pages/AppPage.qml" line="637"/>
         <source>Not installed</source>
         <translation>Inte installerad</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="619"/>
+        <location filename="../qml/pages/AppPage.qml" line="641"/>
         <source>Vendor</source>
         <translation>Leverantör</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="624"/>
+        <location filename="../qml/pages/AppPage.qml" line="646"/>
         <source>Installed by Harpoon</source>
         <translation>Installerad av Harpoon</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="630"/>
+        <location filename="../qml/pages/AppPage.qml" line="652"/>
         <source>Build provenance</source>
         <translation>Utgåvans ursprung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="631"/>
+        <location filename="../qml/pages/AppPage.qml" line="653"/>
         <source>Signature verified</source>
         <translation>Signatur verifierad</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="632"/>
+        <location filename="../qml/pages/AppPage.qml" line="654"/>
         <source>Reported by GitHub</source>
         <translation>Rapporterad av GitHub</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="633"/>
+        <location filename="../qml/pages/AppPage.qml" line="655"/>
         <source>No attestation</source>
         <translation>Ingen intygelse</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="634"/>
+        <location filename="../qml/pages/AppPage.qml" line="656"/>
         <source>Could not check</source>
         <translation>Kunde inte kolla</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="637"/>
+        <location filename="../qml/pages/AppPage.qml" line="659"/>
         <source>Source</source>
         <translation>Källa</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="640"/>
+        <location filename="../qml/pages/AppPage.qml" line="662"/>
         <source>Type</source>
         <translation>Typ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="644"/>
+        <location filename="../qml/pages/AppPage.qml" line="666"/>
         <source>Last check</source>
         <translation>Senast kollad</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AppPage.qml" line="645"/>
+        <location filename="../qml/pages/AppPage.qml" line="667"/>
         <source>Never</source>
         <translation>Aldrig</translation>
     </message>
@@ -1009,136 +1034,141 @@
 <context>
     <name>Harpoon::HarpoonController</name>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="321"/>
-        <location filename="../src/harpooncontroller.cpp" line="883"/>
+        <location filename="../src/harpooncontroller.cpp" line="326"/>
+        <location filename="../src/harpooncontroller.cpp" line="916"/>
         <source>The app was changed in the background; try again.</source>
         <translation>Appen ändrades i bakgrunden. Försök igen!</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="344"/>
+        <location filename="../src/harpooncontroller.cpp" line="349"/>
         <source>Unknown source type: %1</source>
         <translation>Okänd källtyp: %1</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="420"/>
+        <location filename="../src/harpooncontroller.cpp" line="447"/>
         <source>Already tracked as %1</source>
         <translation>Bevakas redan som %1</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="445"/>
+        <location filename="../src/harpooncontroller.cpp" line="472"/>
         <source>Added %1. No builds yet: Harpoon will offer it as soon as they are published.</source>
         <translation>Lade till %1. Inga utgåvor ännu: Harpoon kommer att erbjuda dem så snart de publiceras.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="519"/>
-        <location filename="../src/harpooncontroller.cpp" line="864"/>
+        <location filename="../src/harpooncontroller.cpp" line="546"/>
+        <location filename="../src/harpooncontroller.cpp" line="897"/>
         <source>Checking</source>
         <translation>Kollar</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="568"/>
-        <location filename="../src/harpooncontroller.cpp" line="753"/>
+        <location filename="../src/harpooncontroller.cpp" line="595"/>
+        <location filename="../src/harpooncontroller.cpp" line="792"/>
         <source>%1 is busy: %2</source>
         <translation>%1 är upptagen: %2</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="573"/>
+        <location filename="../src/harpooncontroller.cpp" line="600"/>
         <source>Preparing</source>
         <translation>Förbereder</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="615"/>
-        <location filename="../src/harpooncontroller.cpp" line="618"/>
+        <location filename="../src/harpooncontroller.cpp" line="639"/>
+        <source>%1: choose which package to install on the app&apos;s page</source>
+        <translation>%1: välj vilket paket som ska installeras på appens sida</translation>
+    </message>
+    <message>
+        <location filename="../src/harpooncontroller.cpp" line="654"/>
+        <location filename="../src/harpooncontroller.cpp" line="657"/>
         <source>Installed %1 %2</source>
         <translation>Installerade %1 %2</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="628"/>
+        <location filename="../src/harpooncontroller.cpp" line="667"/>
         <source>This package is also tracked as &quot;%1&quot;; remove one of the two.</source>
         <translation>Detta paket bevakas även som ”%1”. Ta bort det ena av de två.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="674"/>
+        <location filename="../src/harpooncontroller.cpp" line="713"/>
         <source>The package could not be downloaded. Check the connection and try again.</source>
         <translation>Det gick inte att ladda ner paketet. Kolla anslutningen och försök igen.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="676"/>
+        <location filename="../src/harpooncontroller.cpp" line="715"/>
         <source>The downloaded package does not match the checksum its developer published. Try again; if it happens again, tell the app&apos;s developer.</source>
         <translation>Det nedladdade paketet stämmer inte överens med den kontrollsumma som utvecklaren har publicerat. Försök igen! Meddela appens utvecklare, om problemet uppstår igen.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="679"/>
+        <location filename="../src/harpooncontroller.cpp" line="718"/>
         <source>Harpoon could not confirm who built this package, and the app&apos;s settings refuse packages that are not verified. Tell the app&apos;s developer, or change Check build provenance in the app&apos;s settings.</source>
         <translation>Harpoon kunde inte bekräfta vem som har skapat det här paketet, och appens inställningar avvisar paket som inte är verifierade. Meddela appens utvecklare eller ändra inställningen ”Kolla utgåvans härkomst” i appens inställningar.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="682"/>
+        <location filename="../src/harpooncontroller.cpp" line="721"/>
         <source>The release&apos;s package has a different name from the installed one. If the app was renamed, turn on Allow a different package name in the app&apos;s advanced settings and try again; otherwise tell the app&apos;s developer.</source>
         <translation>Paketet för den nya versionen har ett annat namn än det installerade. Om appen har bytt namn ska du aktivera alternativet ”Tillåt ett annat paketnamn” i appens avancerade inställningar och försöka igen, annars ska du meddela appens utvecklare.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="688"/>
+        <location filename="../src/harpooncontroller.cpp" line="727"/>
         <source>The release&apos;s package does not fit this phone or could not be read. This is most likely for the app&apos;s developer to fix: send them the report below.</source>
         <translation>Appens paket passar inte den här telefonen eller kunde inte läsas. Detta är troligtvis något som appens utvecklare måste åtgärda. Skicka rapporten nedan till dem.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="691"/>
+        <location filename="../src/harpooncontroller.cpp" line="730"/>
         <source>The system did not let Harpoon install the package. Check that Settings &gt; Untrusted software allows installing it, then try again.</source>
         <translation>Systemet tillät inte Harpoon att installera paketet. Kolla så att alternativet ”Inställningar &gt; Ej betrodda program” tillåter installation av paketet och försök sedan igen.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="694"/>
+        <location filename="../src/harpooncontroller.cpp" line="733"/>
         <source>Another installation was running. Wait for it to finish and try again.</source>
         <translation>En annan installation pågick. Vänta tills den är klar och försök igen.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="697"/>
+        <location filename="../src/harpooncontroller.cpp" line="736"/>
         <source>The package&apos;s version does not fit the installed one. Try Reinstall on the app&apos;s page.</source>
         <translation>Paketets version stämmer inte överens med den installerade versionen. Försök att installera om på appens sida.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="699"/>
+        <location filename="../src/harpooncontroller.cpp" line="738"/>
         <source>The package manager did not install the package. The report below says why; if it does not help, send it to Harpoon&apos;s maintainer.</source>
         <translation>Pakethanteraren installerade inte paketet. I rapporten nedan förklaras varför. Om det inte hjälper dig, skicka den till Harpoons ansvarige.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="729"/>
+        <location filename="../src/harpooncontroller.cpp" line="768"/>
         <source>Downloading %1</source>
         <translation>Laddar ner %1</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="731"/>
+        <location filename="../src/harpooncontroller.cpp" line="770"/>
         <source>Verifying %1</source>
         <translation>Verifierar %1</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="733"/>
+        <location filename="../src/harpooncontroller.cpp" line="772"/>
         <source>Installing %1</source>
         <translation>Installerar %1</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="735"/>
+        <location filename="../src/harpooncontroller.cpp" line="774"/>
         <source>Checking packages</source>
         <translation>Kollar paket</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="758"/>
+        <location filename="../src/harpooncontroller.cpp" line="797"/>
         <source>Uninstalling</source>
         <translation>Avinstallerar</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="768"/>
+        <location filename="../src/harpooncontroller.cpp" line="807"/>
         <source>Uninstalled %1</source>
         <translation>Avinstallerade %1</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="854"/>
+        <location filename="../src/harpooncontroller.cpp" line="887"/>
         <source>The app is busy; try again.</source>
         <translation>Appen är upptagen, försök igen.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="1018"/>
+        <location filename="../src/harpooncontroller.cpp" line="1058"/>
         <source>Cannot read %1: %2</source>
         <translation>Kan inte läsa %1: %2</translation>
     </message>
@@ -1276,12 +1306,12 @@
         <translation>Om Harpoon</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="216"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="241"/>
         <source>Import backup</source>
         <translation>Importera säkerhetskopia</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="197"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="222"/>
         <source>Export backup</source>
         <translation>Exportera säkerhetskopia</translation>
     </message>
@@ -1345,86 +1375,116 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="114"/>
+        <source>App list</source>
+        <translation>Applista</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="120"/>
+        <source>Sort apps by</source>
+        <translation>Sortera appar efter</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="121"/>
+        <source>Apps with updates are always first</source>
+        <translation>Appar med uppdateringar visas alltid först</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="125"/>
+        <source>Name</source>
+        <translation>Namn</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="129"/>
+        <source>Developer</source>
+        <translation>Utvecklare</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="133"/>
+        <source>Newest release</source>
+        <translation>Senaste utgåva</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="139"/>
         <source>Installing</source>
         <translation>Installerar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="118"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="143"/>
         <source>Install with</source>
         <translation>Installera med</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="120"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="145"/>
         <source>Installs without asking. Harpoon must run with the privileged group, which the app launcher provides.</source>
         <translation>Installerar utan att fråga. Harpun måste köras med privilegierad grupp, som appstartaren tillhandahåller.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="121"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="146"/>
         <source>The system asks you to confirm each installation. Allow untrusted software must be enabled in Settings.</source>
         <translation>Systemet ber dig bekräfta varje installation. Alternativet &quot;Tillåt ej betrodd programvara&quot; måste aktiveras i Inställningar.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="125"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="150"/>
         <source>PackageKit</source>
         <translation>PackageKit</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="129"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="154"/>
         <source>System installer</source>
         <translation>Systeminstallatör</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="135"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="160"/>
         <source>Access tokens</source>
         <translation>Åtkomsttoken</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="138"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="163"/>
         <source>Optional. A token raises GitHub&apos;s limit of 60 checks per hour and allows private repositories. Self-hosted servers get their own field once you track an app on them. Tokens are stored unencrypted in Harpoon&apos;s private settings file.</source>
         <translation>Valfritt. En token höjer GitHubs gräns på 60 kontroller per timme och tillåter privata kodarkiv. Egendriftade servrar får sitt eget fält när du bevakar en app på dem. Token lagras okrypterade i Harpoons privata inställningsfil.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="152"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="177"/>
         <source>Create a GitHub token</source>
         <translation>Skapa en GitHub-token</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="166"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="191"/>
         <source>%1 token</source>
         <translation>%1 token</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="181"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="206"/>
         <source>Backup</source>
         <translation>Säkerhetskopiering</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="184"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="209"/>
         <source>A backup lists your apps with their settings, so you can add them all again after a reinstall or on another phone. It is saved in Documents; access tokens are left out.</source>
         <translation>En säkerhetskopia listar dina appar med dess inställningar, så att du kan lägga till dem igen efter en ominstallation eller på en annan telefon. Den sparas i Dokument; åtkomsttoken undantas.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="201"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="226"/>
         <source>Saved %1 in Documents</source>
         <translation>Sparade %1 i Dokument</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="220"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="245"/>
         <source>Device</source>
         <translation>Enhet</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="223"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="248"/>
         <source>Architecture</source>
         <translation>Arkitektur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="227"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="252"/>
         <source>SailfishOS</source>
         <translation>SailfishOS</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="228"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="253"/>
         <source>Unknown</source>
         <translation>Okänd</translation>
     </message>

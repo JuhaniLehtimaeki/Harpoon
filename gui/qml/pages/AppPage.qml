@@ -383,7 +383,7 @@ Page {
                         width: parent.width - 2 * Theme.paddingLarge
                         wrapMode: Text.Wrap
                         color: Theme.highlightColor
-                        text: qsTr("Choose a build")
+                        text: details.choosePackage === true ? qsTr("Choose a package") : qsTr("Choose a build")
                     }
 
                     Label {
@@ -392,8 +392,28 @@ Page {
                         wrapMode: Text.Wrap
                         font.pixelSize: Theme.fontSizeSmall
                         color: Theme.secondaryHighlightColor
-                        text: qsTr("This release has %n builds of %1. Choose the one to install; Harpoon keeps to it in later releases.", "",
+                        text: details.choosePackage === true
+                              ? qsTr("This release has packages that replace each other. Choose the one to install; Harpoon keeps to it in later releases.")
+                              : qsTr("This release has %n builds of %1. Choose the one to install; Harpoon keeps to it in later releases.", "",
                                    (details.buildChoices || []).length).arg(details.buildPackage || "")
+                    }
+
+                    Label {
+                        x: Theme.paddingLarge
+                        width: parent.width - 2 * Theme.paddingLarge
+                        visible: {
+                            var choices = details.choosePackage === true ? details.buildChoices : []
+                            for (var i = 0; i < choices.length; ++i) {
+                                if (choices[i].label.indexOf("harbour-") === 0) {
+                                    return true
+                                }
+                            }
+                            return false
+                        }
+                        wrapMode: Text.Wrap
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: Theme.secondaryHighlightColor
+                        text: qsTr("A name starting with harbour- is usually the version made for the Jolla Store, which can have fewer features.")
                     }
 
                     Repeater {
@@ -417,7 +437,9 @@ Page {
                                     width: parent.width
                                     truncationMode: TruncationMode.Fade
                                     color: choiceItem.highlighted ? Theme.highlightColor : Theme.primaryColor
-                                    text: modelData.label.length > 0 ? modelData.label : qsTr("Standard build")
+                                    text: modelData.label.length === 0
+                                          ? qsTr("Standard build")
+                                          : modelData.installed === true ? qsTr("%1 (installed)").arg(modelData.label) : modelData.label
                                 }
 
                                 Label {

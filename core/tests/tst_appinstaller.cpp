@@ -10,6 +10,7 @@
 #include "app/appchecker.h"
 #include "app/appinstaller.h"
 #include "app/autoupdate.h"
+#include "app/packagebuilds.h"
 #include "app/updatestatus.h"
 #include "net/networktransport.h"
 
@@ -246,6 +247,13 @@ private slots:
                       m_factory.build(QStringLiteral("tool-cli-only"), QStringLiteral("2.0"), QStringLiteral("1"),
                                       QStringLiteral("aarch64"), QStringLiteral("chum"), 0, {}, {},
                                       {"Conflicts: tool"}));
+        m_rpms.insert(QStringLiteral("harbour-tool-needs-tool-2.0-aarch64"),
+                      m_factory.build(QStringLiteral("harbour-tool"), QStringLiteral("2.0"), QStringLiteral("1"),
+                                      QStringLiteral("aarch64"), QStringLiteral("chum"), 0,
+                                      {"/usr/share/applications/harbour-tool.desktop"}, {"tool"}));
+        m_rpms.insert(QStringLiteral("harbour-tool-data-2.0-noarch"),
+                      m_factory.build(QStringLiteral("harbour-tool-data"), QStringLiteral("2.0"), QStringLiteral("1"),
+                                      QStringLiteral("noarch")));
         m_rpms.insert(QStringLiteral("tool-addon-2.0-aarch64"),
                       m_factory.build(QStringLiteral("tool-addon"), QStringLiteral("2.0"), QStringLiteral("1"),
                                       QStringLiteral("aarch64"), QStringLiteral("chum"), 0, {}, {},
@@ -405,25 +413,72 @@ private slots:
         QCOMPARE(m_server->hits(QStringLiteral("/dl/") + name), 1);
     }
 
-    void packagesThatExcludeEachOtherAreNotInstalledTogether()
+    void packagesThatReplaceEachOtherAreAQuestion_data()
     {
-        serveRelease(QStringLiteral("v2.0"),
-                     {QStringLiteral("tool-all-in-one-2.0-aarch64"), QStringLiteral("tool-cli-only-2.0-aarch64")});
-        const App app = checkedApp();
-        QCOMPARE(app.latestAssets.size(), 2);
-        const auto r = install(app);
-        QVERIFY(!r.ok());
-        QVERIFY2(r.error.message.contains(QLatin1String("cannot be installed together")), qPrintable(r.error.message));
-        QVERIFY2(r.error.message.contains(QLatin1String("\"all-in-one\" or \"cli-only\"")), qPrintable(r.error.message));
-        QCOMPARE(m_backend->installs.size(), 0);
+        QTest::addColumn<QStringList>("release");
+        QTest::addColumn<QStringList>("labels");
+        // Issue #21: one conflicts with what the other provides.
+        QTest::newRow("conflict") << QStringList{"tool-all-in-one-2.0-aarch64", "tool-cli-only-2.0-aarch64"}
+                                  << QStringList{"tool-all-in-one", "tool-cli-only"};
+        // Issue #25: the Jolla Store and the regular package, with their parts.
+        QTest::newRow("store and regular") << QStringList{"harbour-tool-2.0-aarch64", "tool-2.0-aarch64"}
+                                           << QStringList{"harbour-tool", "tool"};
+        QTest::newRow("with parts")
+            << QStringList{"harbour-tool-2.0-aarch64", "tool-2.0-aarch64", "harbour-tool-data-2.0-noarch", "tool-data-2.0-noarch"}
+            << QStringList{"harbour-tool + harbour-tool-data", "tool + tool-data"};
+    }
 
-        // With a filter for one of them, it installs.
-        App chosen = app;
-        chosen.settings.set(Keys::assetFilterRegEx, QStringLiteral("cli-only"));
-        chosen = checkedApp(chosen);
-        QCOMPARE(chosen.latestAssets.size(), 1);
-        const auto ok = install(chosen);
-        QVERIFY2(ok.ok(), qPrintable(ok.error.message));
+    void packagesThatReplaceEachOtherAreAQuestion()
+    {
+        QFETCH(QStringList, release);
+        QFETCH(QStringList, labels);
+        serveRelease(QStringLiteral("v2.0"), release);
+        App app = checkedApp();
+        QCOMPARE(app.latestAssets.size(), release.size());
+        QVERIFY(buildChoices(app).isEmpty()); // the file names do not tell
+        const auto asked = install(app);
+        QCOMPARE(int(asked.error.kind), int(Error::NeedsChoice));
+        QVERIFY(m_backend->installs.isEmpty());
+        QVERIFY(QDir(m_downloads->path()).entryList({QStringLiteral("*.rpm")}).isEmpty());
+
+        // Remembered with the app, also over a restart.
+        app.exclusivePackages = asked.value.app.exclusivePackages;
+        app = App::fromJson(app.toJson()).value;
+        const QList<BuildChoice> choices = buildChoices(app);
+        QStringList found;
+        for (const BuildChoice &c : choices)
+            found << c.label;
+        QCOMPARE(found, labels);
+        // Asked again without downloading.
+        const QString file = QStringLiteral("/dl/") + app.latestAssets.first().name;
+        const int hits = m_server->hits(file);
+        QCOMPARE(int(install(app).error.kind), int(Error::NeedsChoice));
+        QCOMPARE(m_server->hits(file), hits);
+
+        // Each answer installs exactly its packages.
+        for (const BuildChoice &c : choices) {
+            m_backend->installs.clear();
+            m_db.installed.clear();
+            App chosen = app;
+            chosen.settings = withBuildChoice(app.settings, c);
+            chosen = checkedApp(chosen);
+            QVERIFY(buildChoices(chosen).isEmpty());
+            const auto r = install(chosen);
+            QVERIFY2(r.ok(), qPrintable(r.error.message));
+            QStringList names = r.value.app.receipt.packageNames;
+            names.sort();
+            QCOMPARE(names.join(QStringLiteral(" + ")), c.label);
+        }
+    }
+
+    void anAppThatNeedsItsUnprefixedPartIsNoQuestion()
+    {
+        // harbour-tool requires tool, say its daemon: both are installed.
+        serveRelease(QStringLiteral("v2.0"), {QStringLiteral("harbour-tool-needs-tool-2.0-aarch64"), QStringLiteral("tool-2.0-aarch64")});
+        const auto r = install(checkedApp());
+        QVERIFY2(r.ok(), qPrintable(r.error.message));
+        QCOMPARE(m_backend->installs.first().size(), 2);
+        QCOMPARE(r.value.app.id, QStringLiteral("harbour-tool"));
     }
 
     void partsNamedWithoutTheHarbourPrefixBelongToTheApp()
