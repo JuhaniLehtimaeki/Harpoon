@@ -1,3 +1,20 @@
+* Wed Dec 30 2026 Juhani Lehtimäki <juhani.lehtimaki@iki.fi> - 0.8.5-1
+- Updates between release candidates packaged as 1.0.0-rc4 are found,
+  and so is the final release after them.
+- Releases with several packages: libraries that the app needs only
+  indirectly are installed with it, parts may be named without the app's
+  "harbour-", and an unrelated noarch package is left out instead of
+  stopping the install. Conflicts that only concern other versions no
+  longer refuse a release.
+- Choosing one of several builds also works for Whisperfish's nightly
+  builds, keeps the release's other packages, and is not asked again
+  because of a choice for another package. Choices made with earlier
+  versions are repaired.
+- Scanning or entering the address of a tracked app leads to its page.
+  Several packages of one RPM repository can be tracked.
+- A download or build verification that is refused with the access token
+  is tried without it, and the error says when the token was the reason.
+
 * Sun Dec 27 2026 Juhani Lehtimäki <juhani.lehtimaki@iki.fi> - 0.8.4-1
 - Uninstalling an app keeps the packages that came with it while another
   installed app still requires them, instead of failing; thanks to
