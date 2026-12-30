@@ -1,3 +1,13 @@
+* Wed Dec 30 2026 Juhani Lehtimäki <juhani.lehtimaki@iki.fi> - 0.9.0-1
+- When a release has packages that replace each other, such as RAWfish's
+  all-in-one and CLI-only packages, or the Jolla Store and the regular
+  package of one app (harbour-foo and foo), the app's page asks which one
+  to install and Harpoon keeps to it in later releases.
+- The app list can be sorted by name, developer or newest release
+  (Settings > Sort apps by). Apps with updates stay first.
+- When harbour-foo needs a package foo from the same release, foo is no
+  longer taken for the app.
+
 * Wed Dec 30 2026 Juhani Lehtimäki <juhani.lehtimaki@iki.fi> - 0.8.5-1
 - Updates between release candidates packaged as 1.0.0-rc4 are found,
   and so is the final release after them.
