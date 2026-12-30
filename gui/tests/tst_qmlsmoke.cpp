@@ -692,6 +692,31 @@ private slots:
         popToList();
     }
 
+    void trackedAddressInTheAddDialogLeadsToTheApp()
+    {
+        // Issue #22: typed, pasted or scanned in the add dialog.
+        const QString url = QStringLiteral("https://downloads.example.org/webapp/");
+        popToList();
+        QObject *dialog = push(QStringLiteral("AddAppDialog.qml"),
+                               QStringLiteral("{ initialUrl: '%1', initialSourceId: 'HTML' }").arg(url));
+        QObject *button = dialog->findChild<QObject *>(QStringLiteral("openTrackedButton"));
+        QVERIFY(button);
+        QVERIFY(button->property("visible").toBool());
+        QVERIFY(QMetaObject::invokeMethod(button, "clicked"));
+        settle();
+        expectClean("open the tracked app from the add dialog");
+        QCOMPARE(currentPage()->property("appId").toString(), QStringLiteral("webapp"));
+
+        popToList();
+        dialog = push(QStringLiteral("AddAppDialog.qml"));
+        const QVariantMap link{{QStringLiteral("url"), url}, {QStringLiteral("sourceId"), QStringLiteral("HTML")}};
+        QVERIFY(QMetaObject::invokeMethod(dialog, "_scanned", Q_ARG(QVariant, QVariant(link))));
+        settle();
+        expectClean("a scanned link to a tracked app");
+        QCOMPARE(currentPage()->property("appId").toString(), QStringLiteral("webapp"));
+        popToList();
+    }
+
     void settingsAndAbout()
     {
         // Token fields only for sources that use tokens (all seeded apps are

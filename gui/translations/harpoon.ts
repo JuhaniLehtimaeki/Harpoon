@@ -57,104 +57,109 @@
 <context>
     <name>AddAppDialog</name>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="105"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="123"/>
         <source>Add</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="106"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="124"/>
         <source>Add app</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="135"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="153"/>
         <source>Could not add the app: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="146"/>
-        <location filename="../qml/pages/AddAppDialog.qml" line="147"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="164"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="165"/>
         <source>Repository URL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="180"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="198"/>
         <source>The address of the app&apos;s repository or releases page, for example on GitHub or Codeberg</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="181"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="199"/>
         <source>%1: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="204"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="214"/>
+        <source>Open the app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AddAppDialog.qml" line="237"/>
         <source>Scan QR code</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="212"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="245"/>
         <source>Source type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="213"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="246"/>
         <source>Choose a type for self-hosted servers (your own Forgejo or Gitea), Jenkins jobs and RPM repositories</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="215"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="248"/>
         <source>Detect from URL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="228"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="261"/>
         <source>Package name in the repository</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="235"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="268"/>
         <source>Options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="240"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="273"/>
         <source>Include prereleases</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="241"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="274"/>
         <source>Also offer releases the developer marked as prerelease</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="247"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="280"/>
         <source>Track only</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="248"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="281"/>
         <source>Only notify about new releases; nothing is installed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="255"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="288"/>
         <source>Add it anyway</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="256"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="289"/>
         <source>Track the app even though the check failed, for example when it has no release yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="263"/>
-        <location filename="../qml/pages/AddAppDialog.qml" line="264"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="296"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="297"/>
         <source>Package filter (regular expression)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AddAppDialog.qml" line="271"/>
+        <location filename="../qml/pages/AddAppDialog.qml" line="304"/>
         <source>Harpoon picks the RPM for this device (%1) automatically. A filter is only needed when a release contains several packages.</source>
         <translation type="unfinished"></translation>
     </message>

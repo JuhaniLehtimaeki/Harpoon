@@ -42,10 +42,28 @@ Dialog {
         if (!scanPage) {
             return // the page failed to load; Silica shows why
         }
-        scanPage.linkFound.connect(function(link) {
-            dialog.applyLink(link)
-            pageStack.pop(dialog)
-        })
+        scanPage.linkFound.connect(dialog._scanned)
+    }
+
+    // A scanned link: the form filled in from it, or the app's own page when
+    // it is tracked already.
+    function _scanned(link) {
+        var known = harpoon.inspectUrl(link.url, link.sourceId)
+        if (known.existingId) {
+            _openTracked(known.existingId)
+            return
+        }
+        applyLink(link)
+        pageStack.pop(dialog)
+    }
+
+    function _openTracked(appId) {
+        if (pageStack.busy) {
+            pageStack.completeAnimation()
+        }
+        pageStack.pop(pageStack.find(function(page) { return page.objectName === "appListPage" }),
+                      PageStackAction.Immediate)
+        pageStack.push(Qt.resolvedUrl("AppPage.qml"), { appId: appId })
     }
 
     Component.onCompleted: {
@@ -186,6 +204,21 @@ Dialog {
             Item {
                 width: 1
                 height: Theme.paddingLarge
+            }
+
+            // A tracked app's address cannot be added again: go to the app.
+            Button {
+                objectName: "openTrackedButton"
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: !!dialog._inspected.existingId
+                text: qsTr("Open the app")
+                onClicked: dialog._openTracked(dialog._inspected.existingId)
+            }
+
+            Item {
+                width: 1
+                height: Theme.paddingLarge
+                visible: !!dialog._inspected.existingId
             }
 
             HostShortcuts {
