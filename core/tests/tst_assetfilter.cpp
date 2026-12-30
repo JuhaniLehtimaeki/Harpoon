@@ -181,6 +181,34 @@ private slots:
         // OS older than every tag: keep all and let the user decide.
         QCOMPARE(filterAssets(in, AppSettings(), device("aarch64", "4.5.0.0")).value.size(), 3);
     }
+
+    void unnamedNativeBuildKeepsNoarchOut()
+    {
+        // "foo-arm64.rpm" may be the same package as the noarch file.
+        const auto in = assets({"foo-arm64.rpm", "foo-1.0-1.noarch.rpm"});
+        QCOMPARE(names(filterAssets(in, AppSettings(), device("aarch64")).value), QStringList{"foo-arm64.rpm"});
+    }
+
+    void sfosTagIsChosenPerPackage()
+    {
+        DeviceInfo d = device("aarch64");
+        d.osVersion = QStringLiteral("5.0.0.62");
+        // An untagged data package goes with the tagged app.
+        const auto data = assets({"foo-1-1.sfos4.6.aarch64.rpm", "foo-1-1.sfos5.0.aarch64.rpm",
+                                  "foo-1-1.sfos5.1.aarch64.rpm", "foo-data-1-1.noarch.rpm"});
+        QCOMPARE(names(filterAssets(data, AppSettings(), d).value),
+                 (QStringList{"foo-1-1.sfos5.0.aarch64.rpm", "foo-data-1-1.noarch.rpm"}));
+        // Each package has its own newest fitting tag.
+        const auto uneven = assets({"foo-1-1.sfos5.0.aarch64.rpm", "foo-cli-1-1.sfos4.6.aarch64.rpm"});
+        QCOMPARE(filterAssets(uneven, AppSettings(), d).value.size(), 2);
+        // An untagged build of the same package still loses, and so does one
+        // whose package cannot be told.
+        const auto same = assets({"foo-1-1.aarch64.rpm", "foo-1-1.sfos5.0.aarch64.rpm", "foo-arm64.rpm"});
+        QCOMPARE(names(filterAssets(same, AppSettings(), d).value), QStringList{"foo-1-1.sfos5.0.aarch64.rpm"});
+        // Only builds for newer systems: nothing to prefer, as before.
+        const auto newer = assets({"foo-1-1.sfos5.1.aarch64.rpm", "foo-1-1.sfos5.2.aarch64.rpm"});
+        QCOMPARE(filterAssets(newer, AppSettings(), d).value.size(), 2);
+    }
 };
 
 QTEST_GUILESS_MAIN(TestAssetFilter)

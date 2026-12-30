@@ -29,7 +29,7 @@ ApplicationWindow {
         }
         // An app that is tracked already: its page, not an add form that
         // cannot be completed.
-        var known = harpoon.inspectUrl(link.url, link.sourceId)
+        var known = harpoon.inspectUrl(link.url, link.sourceId, link.packageName || "")
         if (known.existingId) {
             window.showApp(known.existingId)
             return

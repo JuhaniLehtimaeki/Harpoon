@@ -88,45 +88,38 @@ Result<QStringList> RpmInspector::filesOf(const QString &path) const
     return Result<QStringList>::success(files);
 }
 
-namespace {
-
-// The names in rpm's list of capabilities of a package file ("rpm -qp
-// <option>"): the first word of each line, without files, rpmlib(...) and
-// anything that is not a valid package name.
-Result<QStringList> capabilityNames(ProcessRunner &runner, const QString &path, const QString &option,
-                                    const QString &what)
+Result<RpmRelations> RpmInspector::relationsOf(const QString &path) const
 {
     if (!QFileInfo(path).isFile())
-        return Result<QStringList>::failure(Error::make(Error::Package, QStringLiteral("File not found: %1").arg(path)));
-    const ProcessResult r = runner.run(QStringLiteral("rpm"), {QStringLiteral("-qp"), QStringLiteral("--nosignature"),
-                                                               option, QStringLiteral("--"), path});
+        return Result<RpmRelations>::failure(Error::make(Error::Package, QStringLiteral("File not found: %1").arg(path)));
+    // One rpm run for all three: each start costs on a phone.
+    const ProcessResult r = m_runner.run(
+        QStringLiteral("rpm"),
+        {QStringLiteral("-qp"), QStringLiteral("--nosignature"), QStringLiteral("--qf"),
+         QStringLiteral("[P\\t%{PROVIDENAME}\\n][R\\t%{REQUIRENAME}\\n][C\\t%{CONFLICTNAME}\\t%{CONFLICTVERSION}\\n]"),
+         QStringLiteral("--"), path});
     if (!r.started || r.exitCode != 0)
-        return Result<QStringList>::failure(Error::make(
-            Error::Package, QStringLiteral("Could not list the %1 of %2").arg(what, QFileInfo(path).fileName())));
-    QStringList names;
+        return Result<RpmRelations>::failure(Error::make(
+            Error::Package, QStringLiteral("Could not read what %1 requires").arg(QFileInfo(path).fileName())));
+    RpmRelations out;
     for (const QByteArray &line : r.standardOutput.split('\n')) {
-        const QString name = QString::fromUtf8(line.trimmed()).section(QLatin1Char(' '), 0, 0);
-        if (isValidRpmName(name) && !names.contains(name))
-            names << name;
+        const QStringList fields = QString::fromUtf8(line).split(QLatin1Char('\t'));
+        const QString name = fields.value(1).trimmed();
+        if (name.isEmpty() || name == QLatin1String("(none)") || name.startsWith(QLatin1String("rpmlib(")))
+            continue;
+        if (fields.first() == QLatin1String("P")) {
+            out.provides << name;
+        } else if (fields.first() == QLatin1String("R")) {
+            out.requirements << name;
+        } else if (fields.first() == QLatin1String("C")) {
+            // "Conflicts: app < 2.0" may well not apply to the app next to
+            // it: the package manager compares the versions.
+            const QString version = fields.value(2).trimmed();
+            if (version.isEmpty() || version == QLatin1String("(none)"))
+                out.conflicts << name;
+        }
     }
-    return Result<QStringList>::success(names);
-}
-
-} // namespace
-
-Result<QStringList> RpmInspector::requiresOf(const QString &path) const
-{
-    return capabilityNames(m_runner, path, QStringLiteral("--requires"), QStringLiteral("requirements"));
-}
-
-Result<QStringList> RpmInspector::providesOf(const QString &path) const
-{
-    return capabilityNames(m_runner, path, QStringLiteral("--provides"), QStringLiteral("provides"));
-}
-
-Result<QStringList> RpmInspector::conflictsOf(const QString &path) const
-{
-    return capabilityNames(m_runner, path, QStringLiteral("--conflicts"), QStringLiteral("conflicts"));
+    return Result<RpmRelations>::success(out);
 }
 
 namespace {

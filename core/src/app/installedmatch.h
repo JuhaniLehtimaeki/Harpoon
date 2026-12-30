@@ -12,6 +12,10 @@ namespace Harpoon {
 // "harbour-dwd"); empty when the name does not look like name-ver-rel.arch.rpm.
 QString rpmNameFromFileName(const QString &fileName);
 
+// Whether a package is named as a part of an app: harbour-foo-data of
+// harbour-foo, and foo-data too, as parts often lack the store prefix.
+bool isNamedAsPartOf(const QString &part, const QString &app);
+
 // An app that was just added still has a temporary id until Harpoon installs
 // it. When its latest release's package is already installed (from Chum, by
 // hand, ...), use that package's name as the id right away, so the app shows

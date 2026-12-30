@@ -36,6 +36,9 @@ bool autoUpdateEligible(const App &app, const UpdateStatus &status, QString *why
         QStringList names;
         for (const Asset &asset : app.latestAssets)
             names << rpmNameFromFileName(asset.name);
+        // Left out before, and again.
+        for (const QString &skipped : app.receipt.skippedPackages)
+            names.removeAll(skipped);
         QStringList installed = app.receipt.packageNames;
         names.sort();
         installed.sort();

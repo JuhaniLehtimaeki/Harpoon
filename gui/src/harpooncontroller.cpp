@@ -18,6 +18,7 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QUrl>
+#include <QUrlQuery>
 #include <QStandardPaths>
 #include <QVariantList>
 
@@ -402,10 +403,31 @@ bool HarpoonController::isAppLink(const QString &text) const
     return releases.match(path.mid(repo.size())).hasMatch();
 }
 
-QVariantMap HarpoonController::inspectUrl(const QString &url, const QString &sourceId) const
+namespace {
+
+// An RPM repository holds many apps: there the package name is part of the
+// address. Other addresses are returned as they are.
+QString addressWithPackage(const QString &standardUrl, const QString &packageName)
+{
+    QUrl url(standardUrl);
+    QUrlQuery query(url);
+    if (packageName.isEmpty())
+        return standardUrl;
+    query.removeAllQueryItems(QStringLiteral("package"));
+    query.addQueryItem(QStringLiteral("package"), packageName);
+    url.setQuery(query);
+    return url.toString();
+}
+
+} // namespace
+
+QVariantMap HarpoonController::inspectUrl(const QString &url, const QString &sourceId, const QString &packageName) const
 {
     QVariantMap out;
-    const auto match = m_registry.match(url, sourceId);
+    auto match = m_registry.match(url, sourceId);
+    const bool repository = match.ok() && match.value.source->id() == QLatin1String("RpmMdRepo");
+    if (repository)
+        match.value.standardUrl = addressWithPackage(match.value.standardUrl, packageName.trimmed());
     out.insert(QStringLiteral("ok"), match.ok());
     if (!match.ok()) {
         out.insert(QStringLiteral("error"), match.error.message);
@@ -415,7 +437,8 @@ QVariantMap HarpoonController::inspectUrl(const QString &url, const QString &sou
     out.insert(QStringLiteral("sourceId"), match.value.source->id());
     out.insert(QStringLiteral("sourceName"), match.value.source->displayName());
     for (const AppListModel::Entry &e : m_model.entries())
-        if (e.app.url.compare(match.value.standardUrl, Qt::CaseInsensitive) == 0) {
+        if ((repository ? addressWithPackage(e.app.url, e.app.settings.getString(Keys::packageName)) : e.app.url)
+                .compare(match.value.standardUrl, Qt::CaseInsensitive) == 0) {
             out.insert(QStringLiteral("ok"), false);
             out.insert(QStringLiteral("error"), tr("Already tracked as %1").arg(e.app.name));
             out.insert(QStringLiteral("existingId"), e.app.id);
@@ -450,7 +473,7 @@ void HarpoonController::addApp(const QString &url, const QString &sourceId, cons
 void HarpoonController::addAppThen(const QString &url, const QString &sourceId, const QVariantMap &settings, bool force,
                                    std::function<void(bool, const QString &, bool, const QString &)> done)
 {
-    const QVariantMap inspected = inspectUrl(url, sourceId);
+    const QVariantMap inspected = inspectUrl(url, sourceId, settings.value(QString::fromLatin1(Keys::packageName)).toString());
     if (!inspected.value(QStringLiteral("ok")).toBool()) {
         done(false, inspected.value(QStringLiteral("error")).toString(), false, QString());
         return;
@@ -823,7 +846,9 @@ void HarpoonController::chooseBuild(const QString &id, const QString &key)
             continue;
         App app = recordToEdit(*e);
         QVariantMap values = app.settings.values();
-        values.insert(QString::fromLatin1(Keys::assetFilterRegEx), choice.filter);
+        values.insert(QString::fromLatin1(Keys::assetFilterRegEx),
+                      combinedBuildFilter(app.settings.getString(Keys::assetFilterRegEx),
+                                          app.settings.getBool(Keys::invertAssetFilter), choice));
         if (choice.invert)
             values.insert(QString::fromLatin1(Keys::invertAssetFilter), true);
         else

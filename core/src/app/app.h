@@ -20,6 +20,8 @@ struct InstallReceipt
     QString evr;           // RPM EVR of the main package
     QStringList assetNames;
     QStringList packageNames; // every RPM installed with the app, main first
+    // Packages of the release that were left out: they are not the app's.
+    QStringList skippedPackages;
     QStringList sha256s;
     QString verification;  // e.g. "attestation:verified"; empty when not checked
     QDateTime installedAt;

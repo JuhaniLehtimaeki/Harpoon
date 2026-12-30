@@ -284,6 +284,33 @@ private slots:
         v = runVerifier(checker.verifier(codeberg), {okDigest});
         QCOMPARE(int(v.error.kind), int(Error::Verification));
     }
+
+    void refusedTokenIsRetriedWithoutIt()
+    {
+        // Issue #14: an organization can refuse a user's token for what is public.
+        FakeTransport t;
+        t.handler = [](const HttpRequest &request, HttpResponse *response) {
+            const bool withToken = !request.header("Authorization").isEmpty();
+            response->status = withToken ? 403 : 404;
+            return true;
+        };
+        AttestationResult out;
+        checkGitHubAttestation(t, kApi, kRepo, SignerPolicy(), QStringLiteral("secret"), kDigest,
+                               [&](const AttestationResult &r) { out = r; });
+        QCOMPARE(t.requests.size(), 2);
+        QCOMPARE(int(out.status), int(AttestationStatus::Missing)); // the public answer
+
+        // Refused without one as well: asked twice, not forever.
+        t.requests.clear();
+        t.handler = [](const HttpRequest &, HttpResponse *response) {
+            response->status = 403;
+            return true;
+        };
+        checkGitHubAttestation(t, kApi, kRepo, SignerPolicy(), QStringLiteral("secret"), kDigest,
+                               [&](const AttestationResult &r) { out = r; });
+        QCOMPARE(t.requests.size(), 2);
+        QCOMPARE(int(out.status), int(AttestationStatus::Error));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestAttestation)

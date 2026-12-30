@@ -57,6 +57,11 @@
 <context>
     <name>AddAppDialog</name>
     <message>
+        <location filename="../qml/pages/AddAppDialog.qml" line="214"/>
+        <source>Open the app</source>
+        <translation>Öppna appen</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/AddAppDialog.qml" line="105"/>
         <source>Add</source>
         <translation>Lägg till</translation>

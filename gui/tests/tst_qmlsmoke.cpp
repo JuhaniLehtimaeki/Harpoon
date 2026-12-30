@@ -692,6 +692,23 @@ private slots:
         popToList();
     }
 
+    void linksToRepositoryPackages()
+    {
+        // The package's own app, not another one from the same repository.
+        const QString link = QStringLiteral("harpoon://add?url=https%3A%2F%2Frepo.example.org%2Fobs%2Fsailfishos_5.0_aarch64"
+                                            "&source=RpmMdRepo&package=");
+        popToList();
+        m_dbus.openUrl({link + QStringLiteral("repoapp")});
+        expectClean("a link to a tracked repository package");
+        QCOMPARE(currentPage()->property("appId").toString(), QStringLiteral("repoapp"));
+        m_dbus.openUrl({link + QStringLiteral("harbour-tides")});
+        expectClean("a link to another package of the repository");
+        QObject *dialog = currentPage();
+        QVERIFY(dialog->property("initialUrl").isValid());
+        QVERIFY(dialog->property("canAccept").toBool());
+        popToList();
+    }
+
     void trackedAddressInTheAddDialogLeadsToTheApp()
     {
         // Issue #22: typed, pasted or scanned in the add dialog.

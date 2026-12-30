@@ -1,5 +1,7 @@
 #include "app/app.h"
 
+#include "app/packagebuilds.h"
+
 #include "pkg/rpminspector.h"
 
 #include <QCryptographicHash>
@@ -107,6 +109,7 @@ QJsonObject App::toJson() const
         r.insert(QStringLiteral("evr"), receipt.evr);
         r.insert(QStringLiteral("assetNames"), toArray(receipt.assetNames));
         r.insert(QStringLiteral("packageNames"), toArray(receipt.packageNames));
+        r.insert(QStringLiteral("skippedPackages"), toArray(receipt.skippedPackages));
         r.insert(QStringLiteral("sha256s"), toArray(receipt.sha256s));
         r.insert(QStringLiteral("installedAt"), dateToJson(receipt.installedAt));
         if (!receipt.verification.isEmpty())
@@ -147,7 +150,14 @@ Result<App> App::fromJson(const QJsonObject &o)
     app.sourceId = o.value(QStringLiteral("sourceId")).toString();
     app.name = o.value(QStringLiteral("name")).toString();
     app.author = o.value(QStringLiteral("author")).toString();
-    app.settings = AppSettings(o.value(QStringLiteral("settings")).toObject().toVariantMap());
+    QVariantMap settings = o.value(QStringLiteral("settings")).toObject().toVariantMap();
+    // Harpoon 0.8.1 to 0.8.4 stored build choices by folder with a pattern
+    // that missed folders with the variant in the middle of the name.
+    const QString filterKey = QString::fromLatin1(Keys::assetFilterRegEx);
+    settings.insert(filterKey, upgradedBuildFilter(settings.value(filterKey).toString()));
+    if (settings.value(filterKey).toString().isEmpty())
+        settings.remove(filterKey);
+    app.settings = AppSettings(settings);
     app.addedAt = dateFromJson(o.value(QStringLiteral("addedAt")));
 
     const QJsonObject latest = o.value(QStringLiteral("latest")).toObject();
@@ -171,6 +181,7 @@ Result<App> App::fromJson(const QJsonObject &o)
     app.receipt.evr = r.value(QStringLiteral("evr")).toString();
     app.receipt.assetNames = fromArray(r.value(QStringLiteral("assetNames")));
     app.receipt.packageNames = fromArray(r.value(QStringLiteral("packageNames")));
+    app.receipt.skippedPackages = fromArray(r.value(QStringLiteral("skippedPackages")));
     app.receipt.sha256s = fromArray(r.value(QStringLiteral("sha256s")));
     app.receipt.installedAt = dateFromJson(r.value(QStringLiteral("installedAt")));
     app.receipt.verification = r.value(QStringLiteral("verification")).toString();

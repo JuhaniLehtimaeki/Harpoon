@@ -122,10 +122,12 @@ public:
    `.noarch.rpm`. Exclude
    `-debuginfo` / `-debugsource` / `.src.rpm` by default.
    The installer installs a release's packages together when each is named after the app or
-   its repository, or is one the app requires and the release ships (`harbour-steps` requires
-   `sensorlogd`): a new package, or an update of an installed one from the same vendor.
+   its repository. Also accepted, if new or from the vendor of the installed copy: packages
+   the app requires, directly or through another package of the release (`harbour-steps`
+   requires `sensorlogd`), and parts named without the app's `harbour-`. An unrelated noarch
+   package next to a native app is left out with a warning; a native one stops the install.
 3. **SFOS tag** (optional): prefer assets whose name contains the matching tag. Matching
-   means the highest `sfosX.Y` that is ≤ the device's VERSION_ID.
+   means the highest `sfosX.Y` that is ≤ the device's VERSION_ID, for each package name.
 4. **Ties:** if more than one asset remains, ask the user and remember the choice
    (`preferredAssetIndex`, like ObtainX).
 5. **Multi-package releases** (e.g. `app` plus `app-data` subpackages): install every

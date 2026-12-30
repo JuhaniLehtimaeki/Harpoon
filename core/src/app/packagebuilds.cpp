@@ -9,9 +9,57 @@
 #include <QUrl>
 #include <QStringList>
 
+#include <algorithm>
+
 namespace Harpoon {
 
 namespace {
+
+const QString kWordsStart = QStringLiteral("(?i)[-_.+~](");
+const QString kFolderEnd = QStringLiteral("([-_.+~][^/]*)?/[^/]*$");
+
+// A filter that names files (or addresses) of one release.
+bool namesFiles(const QString &filter)
+{
+    return filter.startsWith(QLatin1String("^(")) && filter.endsWith(QLatin1String(")$"));
+}
+
+// Which version and release of another package goes with the chosen build:
+// the same one, else the same release number, else the same version, else the
+// one at the same place (430 and 452 with 12 and 13), else the newest.
+Evr counterpartOf(const Evr &chosen, const QList<Evr> &siblings, const QList<Evr> &candidates)
+{
+    for (const Evr &e : candidates)
+        if (compareEvr(e, chosen) == 0)
+            return e;
+    for (const Evr &e : candidates)
+        if (e.release == chosen.release)
+            return e;
+    for (const Evr &e : candidates)
+        if (e.version == chosen.version && siblings.size() > 1 && siblings.first().version != siblings.last().version)
+            return e;
+    if (siblings.size() == candidates.size())
+        for (int i = 0; i < siblings.size(); ++i)
+            if (compareEvr(siblings.at(i), chosen) == 0)
+                return candidates.at(i);
+    return candidates.last();
+}
+
+// The different versions of the files, oldest first.
+QList<Evr> evrsOf(const QList<Asset> &assets)
+{
+    QList<Evr> out;
+    for (const Asset &a : assets) {
+        const Evr evr = parseRpmFileName(a.name).evr;
+        bool known = evr.version.isEmpty();
+        for (const Evr &e : out)
+            known = known || compareEvr(e, evr) == 0;
+        if (!known)
+            out << evr;
+    }
+    std::sort(out.begin(), out.end(), [](const Evr &a, const Evr &b) { return compareEvr(a, b) < 0; });
+    return out;
+}
 
 // Words in a file name that contain a letter: "harbour", "openrepos",
 // "alpha"; not "1", "8" or "rpm".
@@ -38,9 +86,8 @@ QString wordsPattern(QStringList words, bool inFolder = false)
     for (const QString &w : words)
         escaped << QRegularExpression::escape(w);
     // Whole words only: "store" must not match "restore".
-    return QStringLiteral("(?i)[-_.+~](%1)%2")
-        .arg(escaped.join(QLatin1Char('|')), inFolder ? QStringLiteral("([-_.+~][^/]*)?/[^/]*$")
-                                                      : QStringLiteral("([-_.+~]|$)"));
+    return kWordsStart + escaped.join(QLatin1Char('|')) + QLatin1Char(')')
+           + (inFolder ? kFolderEnd : QStringLiteral("([-_.+~]|$)"));
 }
 
 // The folder a file is in, last part of its URL's path before the file name.
@@ -82,9 +129,11 @@ QList<BuildChoice> buildChoices(const QList<Asset> &assets, QString *packageName
             byPackage[name] << asset;
     }
     QList<Asset> group;
+    QString groupName;
     for (auto it = byPackage.constBegin(); it != byPackage.constEnd(); ++it)
         if (it.value().size() > 1) {
             group = it.value();
+            groupName = it.key();
             if (packageName)
                 *packageName = it.key();
             break;
@@ -131,34 +180,51 @@ QList<BuildChoice> buildChoices(const QList<Asset> &assets, QString *packageName
         } else if (!own.at(i).isEmpty()) {
             c.filter = wordsPattern(own.at(i).values(), sameNames);
         } else {
-            // Told apart only by numbers. Leave out the other builds, those of
-            // the release's other packages too (the CLI and the GUI of one
-            // beta each come in two builds): the builds with another release
-            // number than this one. The release's other packages stay.
+            // Told apart only by numbers. Leave out exactly the other builds,
+            // and those of the release's other packages that go with them (the
+            // CLI and the GUI of one beta each come in two builds). Packages
+            // in one build, or in builds told apart by words, stay.
             QStringList leaveOut;
-            const QString mine = parseRpmFileName(group.at(i).name).evr.release;
-            if (!sameNames && !mine.isEmpty()) {
-                for (auto it = byPackage.constBegin(); it != byPackage.constEnd(); ++it) {
-                    if (it.value().size() < 2)
-                        continue;
-                    for (const Asset &a : it.value()) {
-                        const QString release = parseRpmFileName(a.name).evr.release;
-                        if (!release.isEmpty() && release != mine)
-                            leaveOut << QRegularExpression::escape(a.name);
-                    }
-                }
+            for (int j = 0; j < group.size(); ++j)
+                if (j != i)
+                    leaveOut << (sameNames ? group.at(j).url : group.at(j).name);
+            const Evr mine = parseRpmFileName(group.at(i).name).evr;
+            for (auto it = byPackage.constBegin(); it != byPackage.constEnd(); ++it) {
+                const QList<Evr> evrs = evrsOf(it.value());
+                if (it.key() == groupName || evrs.size() < 2)
+                    continue;
+                const Evr keep = counterpartOf(mine, evrsOf(group), evrs);
+                for (const Asset &a : it.value())
+                    if (compareEvr(parseRpmFileName(a.name).evr, keep) != 0)
+                        leaveOut << a.name;
             }
-            if (!leaveOut.isEmpty()) {
-                c.filter = QStringLiteral("^(%1)$").arg(leaveOut.join(QLatin1Char('|')));
-                c.invert = true;
-            } else {
-                // This exact file.
-                c.filter = QStringLiteral("^%1$").arg(QRegularExpression::escape(sameNames ? group.at(i).url : group.at(i).name));
-            }
+            for (QString &name : leaveOut)
+                name = QRegularExpression::escape(name);
+            c.filter = QStringLiteral("^(%1)$").arg(leaveOut.join(QLatin1Char('|')));
+            c.invert = true;
         }
         choices << c;
     }
     return choices;
+}
+
+QString combinedBuildFilter(const QString &current, bool currentInvert, const BuildChoice &choice)
+{
+    // Two filters that leave out builds can be joined. One that names the
+    // files of a release is replaced by the next of its kind, which covers
+    // the whole release, so that it does not grow with every release.
+    if (current.isEmpty() || !currentInvert || !choice.invert || current == choice.filter
+        || (namesFiles(current) && namesFiles(choice.filter)))
+        return choice.filter;
+    return QStringLiteral("(?:%1)|(?:%2)").arg(current, choice.filter);
+}
+
+QString upgradedBuildFilter(const QString &filter)
+{
+    const QString oldEnd = QStringLiteral(")(/|$)");
+    if (!filter.startsWith(kWordsStart) || !filter.endsWith(oldEnd))
+        return filter;
+    return filter.left(filter.size() - oldEnd.size()) + QLatin1Char(')') + kFolderEnd;
 }
 
 } // namespace Harpoon

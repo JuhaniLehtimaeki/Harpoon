@@ -35,3 +35,8 @@ harpoon_test(tst_appidentity)
 harpoon_test(tst_networktransport)
 harpoon_test(tst_appservice)
 harpoon_test(tst_processrunner)
+
+# Runs the built harpoon-cli.
+harpoon_test(tst_cli)
+target_compile_definitions(tst_cli PRIVATE HARPOON_CLI="$<TARGET_FILE:harpoon-cli>")
+add_dependencies(tst_cli harpoon-cli)

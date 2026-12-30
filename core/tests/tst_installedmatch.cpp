@@ -83,6 +83,26 @@ private slots:
         app = addedApp({});
         QVERIFY(!adoptInstalledPackage(app, installed, {}));
     }
+
+    void adoptsTheAppNotAPartWithoutThePrefix()
+    {
+        // Forum: the settings package lacks "harbour-" and is listed first.
+        App app = addedApp({QStringLiteral("inari-blue-notifier-settings-1.0-1.noarch.rpm"),
+                            QStringLiteral("harbour-inari-blue-notifier-1.0-1.aarch64.rpm")});
+        QVERIFY(adoptInstalledPackage(app, [](const QString &) { return true; }, {}));
+        QCOMPARE(app.id, QStringLiteral("harbour-inari-blue-notifier"));
+    }
+
+    void namedAsPart()
+    {
+        QVERIFY(isNamedAsPartOf(QStringLiteral("harbour-foo-data"), QStringLiteral("harbour-foo")));
+        QVERIFY(isNamedAsPartOf(QStringLiteral("foo-data"), QStringLiteral("harbour-foo")));
+        QVERIFY(!isNamedAsPartOf(QStringLiteral("foo"), QStringLiteral("harbour-foo")));
+        QVERIFY(!isNamedAsPartOf(QStringLiteral("harbour-foo"), QStringLiteral("harbour-foo")));
+        QVERIFY(!isNamedAsPartOf(QStringLiteral("harbour-foobar"), QStringLiteral("harbour-foo")));
+        QVERIFY(!isNamedAsPartOf(QStringLiteral("harbour-foo-data"), QStringLiteral("foo")));
+        QVERIFY(!isNamedAsPartOf(QStringLiteral("-x"), QStringLiteral("harbour-")));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestInstalledMatch)

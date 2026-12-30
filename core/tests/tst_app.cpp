@@ -26,6 +26,30 @@ RpmInfo rpm(const QString &name, const QString &evr, const QString &vendor = QSt
 }
 } // namespace
 
+namespace {
+
+QList<Asset> releaseAssets(const QStringList &names)
+{
+    QList<Asset> out;
+    for (const QString &n : names) {
+        Asset a;
+        a.name = n;
+        a.url = QStringLiteral("https://github.com/o/r/releases/download/v1/") + n;
+        out << a;
+    }
+    return out;
+}
+
+QList<Asset> afterChoice(const QList<Asset> &assets, const BuildChoice &choice, const DeviceInfo &device)
+{
+    AppSettings settings;
+    settings.set(Keys::assetFilterRegEx, choice.filter);
+    settings.set(Keys::invertAssetFilter, choice.invert);
+    return filterAssets(assets, settings, device).value;
+}
+
+} // namespace
+
 class TestApp : public QObject
 {
     Q_OBJECT
@@ -125,6 +149,111 @@ private slots:
             }
         }
         QVERIFY(Harpoon::buildChoices(assetsOf({files.first()})).isEmpty());
+    }
+
+    void numberedBuildChoices_data()
+    {
+        QTest::addColumn<QStringList>("files");
+        QTest::addColumn<QList<QStringList>>("kept"); // for each choice
+        QTest::newRow("same numbers")
+            << QStringList{"a-cli-1-430.aarch64.rpm", "a-cli-1-452.aarch64.rpm", "a-gui-1-430.aarch64.rpm", "a-gui-1-452.aarch64.rpm"}
+            << QList<QStringList>{{"a-cli-1-430.aarch64.rpm", "a-gui-1-430.aarch64.rpm"},
+                                  {"a-cli-1-452.aarch64.rpm", "a-gui-1-452.aarch64.rpm"}};
+        QTest::newRow("numbered separately")
+            << QStringList{"a-cli-1-430.aarch64.rpm", "a-cli-1-452.aarch64.rpm", "a-gui-1-13.aarch64.rpm", "a-gui-1-12.aarch64.rpm"}
+            << QList<QStringList>{{"a-cli-1-430.aarch64.rpm", "a-gui-1-12.aarch64.rpm"},
+                                  {"a-cli-1-452.aarch64.rpm", "a-gui-1-13.aarch64.rpm"}};
+        QTest::newRow("told apart by version")
+            << QStringList{"a-1.0-1.aarch64.rpm", "a-1.1-1.aarch64.rpm", "a-x-1.0-1.aarch64.rpm", "a-x-1.1-1.aarch64.rpm"}
+            << QList<QStringList>{{"a-1.0-1.aarch64.rpm", "a-x-1.0-1.aarch64.rpm"}, {"a-1.1-1.aarch64.rpm", "a-x-1.1-1.aarch64.rpm"}};
+        QTest::newRow("version here, release there")
+            << QStringList{"a-1.0-1.aarch64.rpm", "a-1.1-1.aarch64.rpm", "a-x-1-1.aarch64.rpm", "a-x-1-2.aarch64.rpm"}
+            << QList<QStringList>{{"a-1.0-1.aarch64.rpm", "a-x-1-1.aarch64.rpm"}, {"a-1.1-1.aarch64.rpm", "a-x-1-1.aarch64.rpm"}};
+        QTest::newRow("one data package")
+            << QStringList{"a-1.0-1.aarch64.rpm", "a-1.1-1.aarch64.rpm", "a-data-1-1.noarch.rpm"}
+            << QList<QStringList>{{"a-1.0-1.aarch64.rpm", "a-data-1-1.noarch.rpm"}, {"a-1.1-1.aarch64.rpm", "a-data-1-1.noarch.rpm"}};
+        QTest::newRow("three and two")
+            << QStringList{"a-1-1.aarch64.rpm", "a-1-2.aarch64.rpm", "a-1-3.aarch64.rpm", "a-x-1-8.aarch64.rpm", "a-x-1-9.aarch64.rpm"}
+            << QList<QStringList>{{"a-1-1.aarch64.rpm", "a-x-1-9.aarch64.rpm"},
+                                  {"a-1-2.aarch64.rpm", "a-x-1-9.aarch64.rpm"},
+                                  {"a-1-3.aarch64.rpm", "a-x-1-9.aarch64.rpm"}};
+    }
+
+    void numberedBuildChoices()
+    {
+        QFETCH(QStringList, files);
+        QFETCH(QList<QStringList>, kept);
+        const QList<Asset> assets = releaseAssets(files);
+        const QList<BuildChoice> choices = Harpoon::buildChoices(assets);
+        QCOMPARE(choices.size(), kept.size());
+        DeviceInfo device;
+        device.arch = QStringLiteral("aarch64");
+        for (int i = 0; i < choices.size(); ++i) {
+            QStringList names;
+            for (const Asset &a : afterChoice(assets, choices.at(i), device))
+                names << a.name;
+            names.sort();
+            QCOMPARE(names, kept.at(i));
+        }
+    }
+
+    void choicesForTwoPackagesAreBothKept()
+    {
+        const QList<Asset> assets = releaseAssets({"a-1-1.aarch64-openrepos.rpm", "a-1-1.aarch64-store.rpm",
+                                                   "a-b-1-1.aarch64-x.rpm", "a-b-1-1.aarch64-y.rpm"});
+        DeviceInfo device;
+        device.arch = QStringLiteral("aarch64");
+        AppSettings settings;
+        // Each choice as the app's page makes it, until none is left.
+        QList<Asset> left = assets;
+        int made = 0;
+        for (QList<BuildChoice> choices = Harpoon::buildChoices(left); !choices.isEmpty(); choices = Harpoon::buildChoices(left)) {
+            QVERIFY2(++made <= 2, "the choices never end");
+            settings.set(Keys::assetFilterRegEx, combinedBuildFilter(settings.getString(Keys::assetFilterRegEx),
+                                                                     settings.getBool(Keys::invertAssetFilter), choices.first()));
+            settings.set(Keys::invertAssetFilter, choices.first().invert);
+            left = filterAssets(assets, settings, device).value;
+        }
+        QCOMPARE(made, 2);
+        QCOMPARE(left.size(), 2);
+        QCOMPARE(left.at(0).name, QStringLiteral("a-1-1.aarch64-openrepos.rpm"));
+        QCOMPARE(left.at(1).name, QStringLiteral("a-b-1-1.aarch64-x.rpm"));
+    }
+
+    void combinedFilters()
+    {
+        BuildChoice words;
+        words.filter = QStringLiteral("store");
+        words.invert = true;
+        QCOMPARE(combinedBuildFilter(QString(), false, words), QStringLiteral("store"));
+        QCOMPARE(combinedBuildFilter(QStringLiteral("store"), true, words), QStringLiteral("store")); // not doubled
+        QCOMPARE(combinedBuildFilter(QStringLiteral("harbour"), false, words), QStringLiteral("store"));
+        // Lists of files do not pile up from release to release.
+        BuildChoice files;
+        files.filter = QStringLiteral("^(b\\.rpm)$");
+        files.invert = true;
+        QCOMPARE(combinedBuildFilter(QStringLiteral("^(a\\.rpm)$"), true, files), files.filter);
+    }
+
+    void storedFolderFiltersAreUpgraded()
+    {
+        // What Harpoon 0.8.1 to 0.8.4 stored for Whisperfish's variants.
+        App app = App::fromUrl(QStringLiteral("https://gitlab.com/whisperfish/whisperfish"));
+        app.settings.set(Keys::assetFilterRegEx, QStringLiteral("(?i)[-_.+~](harbour)(/|$)"));
+        const auto loaded = App::fromJson(app.toJson());
+        QVERIFY(loaded.ok());
+        const QRegularExpression filter(loaded.value.settings.getString(Keys::assetFilterRegEx));
+        QVERIFY(filter.isValid());
+        const QString base = QStringLiteral("https://gitlab.com/api/v4/projects/w%2Fw/packages/generic/harbour-whisperfish/");
+        const QString file = QStringLiteral("/harbour-whisperfish-0.6.0-1.aarch64.rpm");
+        QVERIFY(filter.match(base + QStringLiteral("0.6.0-beta.46-harbour") + file).hasMatch());
+        QVERIFY(filter.match(base + QStringLiteral("0.6.0-dev-harbour.b6331.07a5b711") + file).hasMatch());
+        QVERIFY(!filter.match(base + QStringLiteral("0.6.0-dev.b6331.07a5b711") + file).hasMatch());
+        // Filters people wrote are theirs.
+        for (const char *own : {"harbour(/|$)", "(?i)store", ""})
+            QCOMPARE(upgradedBuildFilter(QString::fromLatin1(own)), QString::fromLatin1(own));
+        // And upgrading twice changes nothing.
+        QCOMPARE(upgradedBuildFilter(filter.pattern()), filter.pattern());
     }
 
     void buildChoicesByFolderCoverDevBuilds()

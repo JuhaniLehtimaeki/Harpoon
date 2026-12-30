@@ -2,6 +2,7 @@
 
 #include "version/rpmversion.h"
 
+#include <QHash>
 #include <QRegularExpression>
 #include <QSet>
 
@@ -113,15 +114,18 @@ Result<QList<Asset>> filterAssets(const QList<Asset> &assets, const AppSettings 
             // install together (harbour-foo.noarch with harbour-foo-daemon.aarch64,
             // or app.aarch64 with app-data.noarch), while a native build still wins
             // over a noarch build of the same package.
+            // "app-arm64.rpm" does not say which package it is: then a
+            // noarch file may be the same one, and is left out.
             QSet<QString> nativeNames;
             for (const Asset &asset : native)
                 nativeNames.insert(rpmNameOf(asset.name));
+            const bool allNamed = !nativeNames.contains(QString());
             QList<Asset> kept;
             for (const Asset &asset : out) {
                 const QString arch = rpmArchOf(asset.name);
                 const QString name = rpmNameOf(asset.name);
                 if (arch == device.arch
-                    || (arch == QLatin1String("noarch") && !name.isEmpty() && !nativeNames.contains(name)))
+                    || (arch == QLatin1String("noarch") && allNamed && !name.isEmpty() && !nativeNames.contains(name)))
                     kept << asset;
             }
             out = kept;
@@ -132,21 +136,31 @@ Result<QList<Asset>> filterAssets(const QList<Asset> &assets, const AppSettings 
     }
 
     if (out.size() > 1 && settings.getBool(Keys::preferSfosVersionTag, true) && !device.osVersion.isEmpty()) {
-        QString best;
+        // Per package: an app tagged for each release can come with a data
+        // package that has no tag.
+        QHash<QString, QString> best;
+        QSet<QString> tagged;
         for (const Asset &asset : out) {
             const QString tag = sfosTagOf(asset.name);
-            if (tag.isEmpty() || rpmVerCmp(tag, device.osVersion) > 0)
+            if (tag.isEmpty())
+                continue;
+            const QString name = rpmNameOf(asset.name);
+            tagged.insert(name);
+            if (rpmVerCmp(tag, device.osVersion) > 0)
                 continue;
             // A tag like "4.6" applies to every 4.6.x release.
-            if (best.isEmpty() || rpmVerCmp(tag, best) > 0)
-                best = tag;
+            if (!best.contains(name) || rpmVerCmp(tag, best.value(name)) > 0)
+                best.insert(name, tag);
         }
         if (!best.isEmpty()) {
-            QList<Asset> tagged;
-            for (const Asset &asset : out)
-                if (sfosTagOf(asset.name) == best)
-                    tagged << asset;
-            out = tagged;
+            QList<Asset> kept;
+            for (const Asset &asset : out) {
+                const QString name = rpmNameOf(asset.name);
+                if (tagged.contains(name) ? best.contains(name) && sfosTagOf(asset.name) == best.value(name)
+                                          : !name.isEmpty())
+                    kept << asset;
+            }
+            out = kept;
         }
     }
 

@@ -19,7 +19,8 @@ Dialog {
     readonly property string _sourceId: sourceBox.currentIndex > 0
                                         ? harpoon.sources[sourceBox.currentIndex - 1].id : ""
     readonly property var _inspected: urlField.text.trim().length > 0
-                                      ? harpoon.inspectUrl(urlField.text.trim(), _sourceId) : ({})
+                                      ? harpoon.inspectUrl(urlField.text.trim(), _sourceId,
+                                                           packageField.text.trim()) : ({})
 
     readonly property bool _needsPackageName: _inspected.sourceId === "RpmMdRepo"
                                               && urlField.text.indexOf("package=") < 0
@@ -48,7 +49,7 @@ Dialog {
     // A scanned link: the form filled in from it, or the app's own page when
     // it is tracked already.
     function _scanned(link) {
-        var known = harpoon.inspectUrl(link.url, link.sourceId)
+        var known = harpoon.inspectUrl(link.url, link.sourceId, link.packageName || "")
         if (known.existingId) {
             _openTracked(known.existingId)
             return

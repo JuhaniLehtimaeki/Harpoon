@@ -130,7 +130,13 @@ void checkGitHubAttestation(HttpTransport &transport, const QString &apiBase, co
     request.setHeader("Accept", "application/vnd.github+json");
     if (!token.isEmpty())
         request.setHeader("Authorization", "Bearer " + token.toUtf8());
-    transport.get(request, [sha256, repositoryUrl, policy, done](const HttpResponse &response) {
+    transport.get(request, [&transport, apiBase, token, sha256, repositoryUrl, policy, done](const HttpResponse &response) {
+        // As for checks and downloads: a token the organization refuses must
+        // not hide what is public.
+        if ((response.status == 401 || response.status == 403) && !token.isEmpty()) {
+            checkGitHubAttestation(transport, apiBase, repositoryUrl, policy, QString(), sha256, done);
+            return;
+        }
         AttestationResult result;
         if (response.status == 200) {
             done(parseAttestations(response.body, QStringLiteral("sha256"), sha256, repositoryUrl, policy,

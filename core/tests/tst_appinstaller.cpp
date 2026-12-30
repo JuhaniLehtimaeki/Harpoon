@@ -9,6 +9,7 @@
 
 #include "app/appchecker.h"
 #include "app/appinstaller.h"
+#include "app/autoupdate.h"
 #include "app/updatestatus.h"
 #include "net/networktransport.h"
 
@@ -245,6 +246,23 @@ private slots:
                       m_factory.build(QStringLiteral("tool-cli-only"), QStringLiteral("2.0"), QStringLiteral("1"),
                                       QStringLiteral("aarch64"), QStringLiteral("chum"), 0, {}, {},
                                       {"Conflicts: tool"}));
+        m_rpms.insert(QStringLiteral("tool-addon-2.0-aarch64"),
+                      m_factory.build(QStringLiteral("tool-addon"), QStringLiteral("2.0"), QStringLiteral("1"),
+                                      QStringLiteral("aarch64"), QStringLiteral("chum"), 0, {}, {},
+                                      {"Conflicts: tool < 2.0"}));
+        m_rpms.insert(QStringLiteral("harbour-sailfish-2.0-aarch64"),
+                      m_factory.build(QStringLiteral("harbour-sailfish"), QStringLiteral("2.0"), QStringLiteral("1"),
+                                      QStringLiteral("aarch64")));
+        m_rpms.insert(QStringLiteral("tool-needs-lib-2.0-aarch64"),
+                      m_factory.build(QStringLiteral("tool"), QStringLiteral("2.0"), QStringLiteral("1"),
+                                      QStringLiteral("aarch64"), QStringLiteral("chum"), 0, {}, {"libkeel-ui.so.1()(64bit)"}));
+        m_rpms.insert(QStringLiteral("keel-ui-1.0-aarch64"),
+                      m_factory.build(QStringLiteral("keel-ui"), QStringLiteral("1.0"), QStringLiteral("1"),
+                                      QStringLiteral("aarch64"), QStringLiteral("chum"), 0, {}, {"keel-core"},
+                                      {"Provides: libkeel-ui.so.1()(64bit)"}));
+        m_rpms.insert(QStringLiteral("keel-core-1.0-aarch64"),
+                      m_factory.build(QStringLiteral("keel-core"), QStringLiteral("1.0"), QStringLiteral("1"),
+                                      QStringLiteral("aarch64")));
         // Forum: a settings package named without the app's "harbour-" prefix.
         m_rpms.insert(QStringLiteral("harbour-tool-2.0-aarch64"),
                       m_factory.build(QStringLiteral("harbour-tool"), QStringLiteral("2.0"), QStringLiteral("1"),
@@ -523,19 +541,128 @@ private slots:
         QVERIFY(install(app, again).error.kind != Error::Busy);
     }
 
-    void unrelatedPackagesRefused()
+    void unrelatedPackagesAreNeverInstalled()
     {
         // A release must not replace another package (here a system one)
-        // alongside the app.
+        // alongside the app. A noarch one is there because it fits every
+        // device: the app installs without it.
+        const RpmInfo browser = installedInfo(QStringLiteral("sailfish-browser"), QStringLiteral("1-1"), QStringLiteral("jolla"));
+        m_db.installed.insert(browser.name, browser);
         serveRelease(QStringLiteral("v2.0"), {QStringLiteral("browser-99-noarch"), QStringLiteral("tool-2.0-aarch64")});
-        App app = checkedApp();
-        app.settings.set(Keys::autoAssetFilterByArch, false);
-        app = checkedApp(app);
+        const App app = checkedApp();
         QCOMPARE(app.latestAssets.size(), 2);
         const auto r = install(app);
-        QCOMPARE(int(r.error.kind), int(Error::InvalidSetting));
-        QVERIFY(r.error.message.contains(QLatin1String("sailfish-browser")));
+        QVERIFY2(r.ok(), qPrintable(r.error.message));
+        QCOMPARE(m_backend->installs.size(), 1);
+        QCOMPARE(m_backend->installs.first().size(), 1);
+        QVERIFY(m_backend->installs.first().first().contains(QLatin1String("tool-2.0")));
+        QCOMPARE(m_db.installed.value(browser.name).evr.toString(), QStringLiteral("1-1"));
+        QVERIFY(r.value.warnings.join(QLatin1Char(' ')).contains(QLatin1String("sailfish-browser")));
+        // The receipt names what was installed, in step with the checksums.
+        const InstallReceipt &receipt = r.value.app.receipt;
+        QCOMPARE(receipt.packageNames, QStringList{"tool"});
+        QCOMPARE(receipt.skippedPackages, QStringList{"sailfish-browser"});
+        QCOMPARE(receipt.assetNames, QStringList{QFileInfo(m_rpms.value(QStringLiteral("tool-2.0-aarch64"))).fileName()});
+        QCOMPARE(receipt.sha256s.size(), 1);
+        // Nothing of either package stays in the download folder.
+        QVERIFY(QDir(m_downloads->path()).entryList({QStringLiteral("*.rpm")}).isEmpty());
+        // The next update can still be automatic.
+        App next = r.value.app;
+        next.latestVersion = QStringLiteral("v3.0");
+        UpdateStatus available;
+        available.state = UpdateState::UpdateAvailable;
+        QString why;
+        QVERIFY2(autoUpdateEligible(next, available, &why), qPrintable(why));
+
+        // A native one was built for this device: the user must decide.
+        m_backend->installs.clear();
+        m_db.installed.clear();
+        serveRelease(QStringLiteral("v2.0"), {QStringLiteral("tool-2.0-aarch64"), QStringLiteral("sensorlogd-1.0-aarch64")});
+        const auto native = install(checkedApp());
+        QCOMPARE(int(native.error.kind), int(Error::InvalidSetting));
+        QVERIFY(native.error.message.contains(QLatin1String("sensorlogd")));
         QVERIFY(m_backend->installs.isEmpty());
+    }
+
+    void unprefixedNamesDoNotReachSystemPackages()
+    {
+        // "harbour-sailfish" makes "sailfish-browser" look like its part.
+        m_db.installed.insert(QStringLiteral("sailfish-browser"),
+                              installedInfo(QStringLiteral("sailfish-browser"), QStringLiteral("1-1"), QStringLiteral("jolla")));
+        serveRelease(QStringLiteral("v2.0"),
+                     {QStringLiteral("harbour-sailfish-2.0-aarch64"), QStringLiteral("browser-99-noarch")});
+        const auto r = install(checkedApp());
+        QVERIFY2(r.ok(), qPrintable(r.error.message));
+        QCOMPARE(r.value.app.receipt.packageNames, QStringList{"harbour-sailfish"});
+        QCOMPARE(m_db.installed.value(QStringLiteral("sailfish-browser")).vendor, QStringLiteral("jolla"));
+    }
+
+    void versionedConflictsAreLeftToThePackageManager()
+    {
+        serveRelease(QStringLiteral("v2.0"),
+                     {QStringLiteral("tool-2.0-aarch64"), QStringLiteral("tool-addon-2.0-aarch64")});
+        const auto r = install(checkedApp());
+        QVERIFY2(r.ok(), qPrintable(r.error.message));
+        QCOMPARE(r.value.app.receipt.packageNames, (QStringList{"tool", "tool-addon"}));
+    }
+
+    void librariesOfLibrariesInstallWithTheApp_data()
+    {
+        QTest::addColumn<QStringList>("order");
+        // Whatever order the release lists them in.
+        QTest::newRow("app first") << QStringList{"tool-needs-lib-2.0-aarch64", "keel-ui-1.0-aarch64", "keel-core-1.0-aarch64"};
+        QTest::newRow("app last") << QStringList{"keel-core-1.0-aarch64", "keel-ui-1.0-aarch64", "tool-needs-lib-2.0-aarch64"};
+    }
+
+    void librariesOfLibrariesInstallWithTheApp()
+    {
+        // The app needs keel-ui by a soname, and keel-ui needs keel-core.
+        QFETCH(QStringList, order);
+        serveRelease(QStringLiteral("v2.0"), order);
+        App app = checkedApp();
+        QCOMPARE(app.latestAssets.size(), 3);
+        app.id = QStringLiteral("tool");
+        app.temporaryId = false;
+        const auto r = install(app);
+        QVERIFY2(r.ok(), qPrintable(r.error.message));
+        QStringList names = r.value.app.receipt.packageNames;
+        QCOMPARE(names.first(), QStringLiteral("tool"));
+        names.sort();
+        QCOMPARE(names, (QStringList{"keel-core", "keel-ui", "tool"}));
+        QCOMPARE(m_backend->installs.first().size(), 3);
+    }
+
+    void refusedTokenIsNamedWhenTheFileIsPrivate()
+    {
+        serveRelease(QStringLiteral("v2.0"), {QStringLiteral("tool-2.0-aarch64")});
+        const App app = checkedApp();
+        const QString path = QStringLiteral("/dl/") + app.latestAssets.first().name;
+        MiniHttpServer::Route denied;
+        denied.status = 403;
+        m_server->route(QStringLiteral("/denied"), denied);
+        MiniHttpServer::Route missing;
+        missing.status = 404;
+        m_server->route(path, missing);
+
+        Downloader downloader;
+        RpmInspector inspector(m_db);
+        AppInstaller installer(downloader, inspector, *m_backend, m_downloads->path(), m_device);
+        const QString deniedUrl = m_server->url(QStringLiteral("/denied"));
+        installer.setDownloadPreparer([deniedUrl](const Asset &, DownloadRequest &request) { request.url = deniedUrl; });
+        Result<InstallResult> result;
+        bool done = false;
+        installer.install(app, InstallOptions(), nullptr, [&](const Result<InstallResult> &r) {
+            result = r;
+            done = true;
+        });
+        QVERIFY(QTest::qWaitFor([&]() { return done; }, 10000));
+        QVERIFY(!result.ok());
+        QCOMPARE(result.error.httpStatus, 403);
+        QVERIFY2(result.error.message.contains(QLatin1String("access token")), qPrintable(result.error.message));
+        QCOMPARE(m_server->hits(QStringLiteral("/denied")), 1); // no endless retry
+        QCOMPARE(m_server->hits(path), 1);
+        // The app is not locked: another attempt starts over.
+        QCOMPARE(int(install(app).error.kind) != int(Error::Busy), true);
     }
 
     void wrongArchRejected()

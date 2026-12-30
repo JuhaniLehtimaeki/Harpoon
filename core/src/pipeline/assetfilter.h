@@ -15,7 +15,8 @@ namespace Harpoon {
 //     device-arch asset, keep noarch; if no asset declares a recognised arch,
 //     keep everything
 //  4. preferSfosVersionTag (default on): when several remain and names carry
-//     "sfosX.Y" tags, keep the highest tag not newer than the device OS
+//     "sfosX.Y" tags, keep the highest tag not newer than the device OS,
+//     for each package; packages without any tag stay
 //
 // An empty result is not an error; an invalid regex is.
 Result<QList<Asset>> filterAssets(const QList<Asset> &assets, const AppSettings &settings, const DeviceInfo &device);

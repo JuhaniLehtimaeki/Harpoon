@@ -96,7 +96,8 @@ public:
     Q_INVOKABLE QString shareLink(const QString &id) const;
 
     // Checks the URL without saving: {ok, standardUrl, sourceId, sourceName, error}.
-    Q_INVOKABLE QVariantMap inspectUrl(const QString &url, const QString &sourceId = QString()) const;
+    Q_INVOKABLE QVariantMap inspectUrl(const QString &url, const QString &sourceId = QString(),
+                                       const QString &packageName = QString()) const;
     // Tracks a new app after a first successful check (or always with force).
     // Emits addFinished.
     Q_INVOKABLE void addApp(const QString &url, const QString &sourceId, const QVariantMap &settings,

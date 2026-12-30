@@ -20,6 +20,15 @@ struct RpmInfo
     QString nevra() const { return name + QLatin1Char('-') + evr.toString() + QLatin1Char('.') + arch; }
 };
 
+// Capabilities of a package, by name: package names, sonames such as
+// "libfoo.so.1()(64bit)", files. Without versions and rpmlib(...).
+struct RpmRelations
+{
+    QStringList provides;     // its own name included
+    QStringList requirements;
+    QStringList conflicts;    // only those without a version condition
+};
+
 // Whether a string is a plausible RPM package name (letters, digits and
 // "._+-", not starting with "-" or "."). Anything else must never reach rpm's
 // command line: rpm expands macros such as %(cmd) in option arguments.
@@ -37,13 +46,8 @@ public:
     Result<RpmInfo> inspectFile(const QString &path) const;
     // rpm -qpl on a package file: the paths it installs.
     Result<QStringList> filesOf(const QString &path) const;
-    // rpm -qpR on a package file: the names of the packages it requires
-    // (capabilities such as "libc.so.6()(64bit)", files and rpmlib(...) left out).
-    Result<QStringList> requiresOf(const QString &path) const;
-    // rpm -qp --provides / --conflicts: the names (with the package's own name
-    // among its provides); versions, files and rpmlib(...) are left out.
-    Result<QStringList> providesOf(const QString &path) const;
-    Result<QStringList> conflictsOf(const QString &path) const;
+    // What a package file provides, requires and conflicts with.
+    Result<RpmRelations> relationsOf(const QString &path) const;
 
     // rpm -q on the installed database. Returns an empty list when the package
     // is not installed; several entries when multiple versions are installed.

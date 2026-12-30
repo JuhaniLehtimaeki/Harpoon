@@ -328,6 +328,50 @@ private slots:
         QVERIFY(!model->data(model->index(model->indexOf(id)), AppListModel::NeedsBuildChoiceRole).toBool());
     }
 
+    void repositoryPackagesAreSeparateApps()
+    {
+        // One RPM repository, several apps: the package name tells them apart.
+        const QString base = QStringLiteral("https://repo.example.org/obs");
+        m_transport->respondFixture(base + QStringLiteral("/repodata/repomd.xml"), QStringLiteral("rpmmd/repomd.xml"));
+        m_transport->respondFixture(base + QStringLiteral("/repodata/primary.xml.gz"), QStringLiteral("rpmmd/primary.xml.gz"));
+        const QString source = QStringLiteral("RpmMdRepo");
+        const QString first = QStringLiteral("harbour-first");
+        const QString second = QStringLiteral("harbour-second");
+        auto add = [&](const QString &package) {
+            QSignalSpy spy(m_controller.get(), &HarpoonController::addFinished);
+            // "Add anyway": what the repository holds does not matter here.
+            m_controller->addApp(base, source, {{QString::fromLatin1(Keys::packageName), package}}, true);
+            if (spy.isEmpty())
+                spy.wait(5000);
+            return spy.value(0).value(0).toBool();
+        };
+        QVERIFY(add(first));
+        const QString id = m_controller->inspectUrl(base, source, first).value(QStringLiteral("existingId")).toString();
+        QVERIFY(!id.isEmpty());
+        // Another package is not that app, and can be added.
+        QVariantMap other = m_controller->inspectUrl(base, source, second);
+        QVERIFY(other.value(QStringLiteral("ok")).toBool());
+        QVERIFY(!other.contains(QStringLiteral("existingId")));
+        QVERIFY(add(second));
+        QCOMPARE(m_controller->apps()->count(), 2);
+        QVERIFY(m_controller->inspectUrl(base, source, second).value(QStringLiteral("existingId")).toString() != id);
+        QVERIFY(!add(first)); // still no duplicates
+
+        // An app added by an earlier version: the name only in its settings.
+        App old = App::fromUrl(base, source);
+        old.settings.set(Keys::packageName, QStringLiteral("harbour-old"));
+        AppStore store(m_dir->filePath(QStringLiteral("data/apps")));
+        QVERIFY(store.save(old).ok());
+        makeController();
+        QCOMPARE(m_controller->inspectUrl(base, source, QStringLiteral("harbour-old")).value(QStringLiteral("existingId")).toString(),
+                 old.id);
+        // Its shared link leads back to it.
+        const QVariantMap link = m_controller->parseAddLink(m_controller->shareLink(old.id));
+        QCOMPARE(m_controller->inspectUrl(link.value(QStringLiteral("url")).toString(), link.value(QStringLiteral("sourceId")).toString(),
+                                          link.value(QStringLiteral("packageName")).toString())
+                     .value(QStringLiteral("existingId")).toString(), old.id);
+    }
+
     void appLinksAndOtherLinks()
     {
         QVERIFY(m_controller->isAppLink(QStringLiteral("https://github.com/someone/harbour-thing")));

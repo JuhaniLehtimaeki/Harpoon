@@ -13,6 +13,21 @@ public:
     ProcessResult result;
     ProcessResult run(const QString &, const QStringList &, int) override { return result; }
 };
+
+// The real rpm, on a database of its own.
+class DatabaseRunner : public ProcessRunner
+{
+public:
+    explicit DatabaseRunner(const QString &path) : m_path(path) {}
+    ProcessResult run(const QString &program, const QStringList &arguments, int timeoutMs) override
+    {
+        return m_real.run(program, QStringList{QStringLiteral("--dbpath"), m_path} + arguments, timeoutMs);
+    }
+
+private:
+    QString m_path;
+    SystemProcessRunner m_real;
+};
 } // namespace
 
 class TestRpmInspector : public QObject
@@ -135,6 +150,84 @@ private slots:
         QCOMPARE(recorder.calls.size(), 1);
         QCOMPARE(recorder.calls.first().mid(recorder.calls.first().size() - 2),
                  (QStringList{QStringLiteral("--"), QStringLiteral("harbour-x")}));
+    }
+
+    void relationsOfARealPackage()
+    {
+        if (!RpmFactory::available())
+            QSKIP("rpmbuild not installed");
+        RpmFactory factory;
+        const QString path = factory.build(QStringLiteral("harbour-demo"), QStringLiteral("1.0"), QStringLiteral("1"),
+                                           QStringLiteral("aarch64"), QStringLiteral("chum"), 0, {},
+                                           {"libfoo.so.1()(64bit)", "bar >= 2"},
+                                           {"Provides: demo-api = 3", "Conflicts: other", "Conflicts: old < 2.0"});
+        SystemProcessRunner runner;
+        const auto r = RpmInspector(runner).relationsOf(path);
+        QVERIFY2(r.ok(), qPrintable(r.error.message));
+        QVERIFY(r.value.provides.contains(QStringLiteral("harbour-demo")));
+        QVERIFY(r.value.provides.contains(QStringLiteral("demo-api")));
+        QStringList requirements = r.value.requirements;
+        requirements.sort();
+        QCOMPARE(requirements, (QStringList{"bar", "libfoo.so.1()(64bit)"})); // no rpmlib(...)
+        QCOMPARE(r.value.conflicts, QStringList{"other"}); // the versioned one is left to rpm
+
+        // None of them: no "(none)" entries.
+        const QString plain = factory.build(QStringLiteral("plain"), QStringLiteral("1"), QStringLiteral("1"), QStringLiteral("noarch"));
+        const auto none = RpmInspector(runner).relationsOf(plain);
+        QVERIFY(none.ok());
+        QVERIFY(none.value.requirements.isEmpty());
+        QVERIFY(none.value.conflicts.isEmpty());
+
+        QVERIFY(!RpmInspector(runner).relationsOf(QStringLiteral("/no/such.rpm")).ok());
+    }
+
+    void requiredByInARealDatabase()
+    {
+        // The other tests answer these queries with a fake: this one checks
+        // that rpm itself says what the fake says.
+        if (!RpmFactory::available())
+            QSKIP("rpmbuild not installed");
+        RpmFactory factory;
+        QTemporaryDir db;
+        DatabaseRunner runner(db.path());
+        const QStringList files{
+            factory.build(QStringLiteral("libkeel"), QStringLiteral("1"), QStringLiteral("1"), QStringLiteral("noarch"),
+                          QStringLiteral("chum"), 0, {}, {}, {"Provides: libkeel.so.1()(64bit)"}),
+            factory.build(QStringLiteral("app-by-name"), QStringLiteral("1"), QStringLiteral("1"), QStringLiteral("noarch"),
+                          QStringLiteral("chum"), 0, {}, {"libkeel"}),
+            factory.build(QStringLiteral("app-by-soname"), QStringLiteral("1"), QStringLiteral("1"), QStringLiteral("noarch"),
+                          QStringLiteral("chum"), 0, {}, {"libkeel.so.1()(64bit)"}),
+            factory.build(QStringLiteral("stranger"), QStringLiteral("1"), QStringLiteral("1"), QStringLiteral("noarch"))};
+        const ProcessResult added = runner.run(QStringLiteral("rpm"),
+                                               QStringList{"-i", "--justdb", "--nodeps", "--nosignature"} + files, 60000);
+        if (added.exitCode != 0)
+            QSKIP("rpm cannot write a database here");
+        RpmInspector inspector(runner);
+        QCOMPARE(inspector.queryInstalled(QStringLiteral("libkeel")).value.size(), 1);
+        const auto r = inspector.requiredBy(QStringLiteral("libkeel"));
+        QVERIFY2(r.ok(), qPrintable(r.error.message));
+        QStringList names = r.value;
+        names.sort();
+        QCOMPARE(names, (QStringList{"app-by-name", "app-by-soname"}));
+        const auto none = inspector.requiredBy(QStringLiteral("stranger"));
+        QVERIFY2(none.ok(), qPrintable(none.error.message));
+        QVERIFY(none.value.isEmpty());
+        const auto missing = inspector.requiredBy(QStringLiteral("not-installed"));
+        QVERIFY2(missing.ok(), qPrintable(missing.error.message));
+        QVERIFY(missing.value.isEmpty());
+    }
+
+    void requiredByFailsWhenTheDatabaseDoes()
+    {
+        // Uninstall keeps a package when it cannot tell; it must not read a
+        // broken database as "nothing needs it".
+        CannedRunner runner;
+        QVERIFY(!RpmInspector(runner).requiredBy(QStringLiteral("libkeel")).ok()); // rpm did not start
+        runner.result.started = true;
+        runner.result.exitCode = 1;
+        runner.result.standardError = "error: cannot open Packages database in /var/lib/rpm\n";
+        QVERIFY(!RpmInspector(runner).requiredBy(QStringLiteral("libkeel")).ok());
+        QVERIFY(RpmInspector(runner).requiredBy(QStringLiteral("--eval=%(id)")).value.isEmpty());
     }
 };
 

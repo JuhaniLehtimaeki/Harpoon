@@ -20,6 +20,14 @@ QString rpmNameFromFileName(const QString &fileName)
     return m.hasMatch() && isValidRpmName(m.captured(1)) ? m.captured(1) : QString();
 }
 
+bool isNamedAsPartOf(const QString &part, const QString &app)
+{
+    static const QString prefix = QStringLiteral("harbour-");
+    return part.startsWith(app + QLatin1Char('-'))
+           || (app.startsWith(prefix) && app.size() > prefix.size()
+               && part.startsWith(app.mid(prefix.size()) + QLatin1Char('-')));
+}
+
 bool adoptInstalledPackage(App &app, const std::function<bool(const QString &)> &isInstalled,
                            const QStringList &taken)
 {
@@ -43,7 +51,7 @@ bool adoptInstalledPackage(App &app, const std::function<bool(const QString &)> 
     for (int i = 0; i < candidates.size() && chosen.isEmpty(); ++i) {
         bool part = false;
         for (const QString &other : candidates)
-            if (other != candidates.at(i) && candidates.at(i).startsWith(other + QLatin1Char('-')))
+            if (other != candidates.at(i) && isNamedAsPartOf(candidates.at(i), other))
                 part = true;
         if (!part)
             chosen = candidates.at(i);

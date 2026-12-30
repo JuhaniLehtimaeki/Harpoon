@@ -1,5 +1,6 @@
 #include "app/appinstaller.h"
 
+#include "app/installedmatch.h"
 #include "app/packagebuilds.h"
 
 #include <QCryptographicHash>
@@ -21,7 +22,9 @@ struct InstallJob
     AppInstaller::Progress progress;
     AppInstaller::Done done;
     int next = 0;          // next asset to download
-    QStringList files;     // downloaded paths, same order as app.latestAssets
+    QStringList files;     // downloaded paths...
+    QStringList assetNames; // ...and the names of their assets, in the same order
+    Error refused;         // why the access token did not get the next asset
 };
 
 namespace {
@@ -88,7 +91,7 @@ int AppInstaller::mainPackageIndex(const QList<RpmInfo> &packages, const QString
     for (int i = 0; i < packages.size(); ++i) {
         bool prefixOfAll = true;
         for (const RpmInfo &other : packages)
-            if (!other.name.startsWith(packages.at(i).name))
+            if (!other.name.startsWith(packages.at(i).name) && !isNamedAsPartOf(other.name, packages.at(i).name))
                 prefixOfAll = false;
         if (prefixOfAll)
             return i;
@@ -185,15 +188,26 @@ void AppInstaller::downloadNext(std::shared_ptr<InstallJob> job, bool withToken)
             // has expired) must not block a public download: try once
             // without it.
             if (!path.ok() && prepared && (path.error.httpStatus == 401 || path.error.httpStatus == 403)) {
+                job->refused = path.error;
                 downloadNext(job, false);
                 return;
             }
             if (!path.ok()) {
+                Error error = path.error;
+                // Without the token a private file is "not found", which would
+                // hide the real reason.
+                if (!job->refused.ok() && error.httpStatus >= 400 && error.httpStatus < 500) {
+                    error = job->refused;
+                    error.message += QStringLiteral(". The server refused the access token from Harpoon's settings, "
+                                                    "and the file is not public");
+                }
                 cleanUp(job->files);
-                job->done(Result<InstallResult>::failure(path.error));
+                job->done(Result<InstallResult>::failure(error));
                 return;
             }
+            job->refused = Error();
             job->files << path.value;
+            job->assetNames << job->app.latestAssets.at(job->next).name;
             ++job->next;
             downloadNext(job);
         });
@@ -234,23 +248,21 @@ void AppInstaller::verifyAndInstall(std::shared_ptr<InstallJob> job)
 
     // Packages that exclude each other (RAWfish's all-in-one and CLI-only
     // builds): the package manager refuses them together after the download.
+    QList<RpmRelations> relations;
     if (packages.size() > 1) {
-        QList<QStringList> provides, conflicts;
         for (int i = 0; i < job->files.size(); ++i) {
-            const auto p = m_inspector.providesOf(job->files.at(i));
-            const auto c = m_inspector.conflictsOf(job->files.at(i));
-            QStringList mine = p.ok() ? p.value : QStringList();
-            mine << packages.at(i).name; // a package provides its own name
-            provides << mine;
-            conflicts << (c.ok() ? c.value : QStringList());
+            // When rpm cannot tell, the name rules below decide.
+            RpmRelations r = m_inspector.relationsOf(job->files.at(i)).value;
+            r.provides << packages.at(i).name;
+            relations << r;
         }
         QStringList exclusive;
         for (int i = 0; i < packages.size(); ++i)
             for (int j = 0; j < packages.size(); ++j) {
                 if (i == j)
                     continue;
-                for (const QString &c : conflicts.at(i))
-                    if (provides.at(j).contains(c)) {
+                for (const QString &c : relations.at(i).conflicts)
+                    if (relations.at(j).provides.contains(c)) {
                         if (!exclusive.contains(packages.at(i).name))
                             exclusive << packages.at(i).name;
                         if (!exclusive.contains(packages.at(j).name))
@@ -298,7 +310,6 @@ void AppInstaller::verifyAndInstall(std::shared_ptr<InstallJob> job)
     }
     const RpmInfo main = packages.at(mainIndex);
 
-    QStringList warnings;
     // One rpm run for all the packages: each start costs on a phone.
     QStringList packageNamesInRelease;
     for (const RpmInfo &p : packages)
@@ -310,37 +321,70 @@ void AppInstaller::verifyAndInstall(std::shared_ptr<InstallJob> job)
     }
     // Every other package must belong to the app: named after it
     // (harbour-foo-data for harbour-foo) or after its repository
-    // (rawfish-ir-cli in RAWfish). A release must not be able to replace an
-    // unrelated package, such as a system one, alongside the app.
-    QStringList packageNames{main.name};
-    // Parts are often named without the store prefix of the app
-    // (inari-blue-notifier-settings for harbour-inari-blue-notifier).
-    const QString base = main.name.startsWith(QLatin1String("harbour-")) ? main.name.mid(8) : main.name;
-    for (const RpmInfo &p : packages) {
-        if (p.name == main.name)
-            continue;
-        const bool namedAfterApp = p.name.startsWith(main.name + QLatin1Char('-'))
-                                   || p.name.startsWith(base + QLatin1Char('-'));
-        const bool namedAfterRepo = !repoName.isEmpty()
-                                    && p.name.startsWith(repoName + QLatin1Char('-'), Qt::CaseInsensitive);
-        // Or be one the app requires and the release ships (harbour-steps
-        // requires sensorlogd): a new package, or an update of one that came
-        // from the same vendor. A system package of the same name stays out.
-        bool requiredByApp = false;
-        if (!namedAfterApp && !namedAfterRepo) {
-            const auto needs = m_inspector.requiresOf(job->files.at(mainIndex));
-            const auto found = installedNow.value.constFind(p.name);
-            requiredByApp = needs.ok() && needs.value.contains(p.name)
-                            && (found == installedNow.value.constEnd() || found.value().vendor == p.vendor);
+    // (rawfish-ir-cli in RAWfish), or required by it (harbour-steps requires
+    // sensorlogd), itself or through another package of the release. A release
+    // must not be able to replace an unrelated package, such as a system one,
+    // alongside the app: a package that is accepted for anything but carrying
+    // the app's or repository's full name must be new, or an update of one
+    // from the same vendor.
+    auto sameOrigin = [&installedNow](const RpmInfo &p) {
+        const auto found = installedNow.value.constFind(p.name);
+        return found == installedNow.value.constEnd() || found.value().vendor == p.vendor;
+    };
+    QSet<int> accepted{mainIndex};
+    QSet<QString> needed;
+    if (!relations.isEmpty())
+        needed = relations.at(mainIndex).requirements.toSet();
+    // Repeated: a package accepted now can require one looked at before.
+    for (bool changed = true; changed;) {
+        changed = false;
+        for (int i = 0; i < packages.size(); ++i) {
+            if (accepted.contains(i))
+                continue;
+            const RpmInfo &p = packages.at(i);
+            bool belongs = p.name.startsWith(main.name + QLatin1Char('-'))
+                           || (!repoName.isEmpty()
+                               && p.name.startsWith(repoName + QLatin1Char('-'), Qt::CaseInsensitive));
+            if (!belongs && sameOrigin(p)) {
+                belongs = isNamedAsPartOf(p.name, main.name);
+                for (const QString &capability : relations.at(i).provides)
+                    belongs = belongs || needed.contains(capability);
+            }
+            if (!belongs)
+                continue;
+            accepted.insert(i);
+            needed.unite(relations.at(i).requirements.toSet());
+            changed = true;
         }
-        if (!namedAfterApp && !namedAfterRepo && !requiredByApp) {
+    }
+    QStringList warnings;
+    QStringList packageNames{main.name};
+    QStringList skipped;
+    for (int i = packages.size() - 1; i >= 0; --i) {
+        if (accepted.contains(i))
+            continue;
+        const RpmInfo p = packages.at(i);
+        bool isNeeded = false;
+        for (const QString &capability : relations.at(i).provides)
+            isNeeded = isNeeded || needed.contains(capability);
+        // A noarch package next to a native app is there because it fits
+        // every device, not because it was chosen: go on without it.
+        if (isNeeded || p.arch != QLatin1String("noarch") || main.arch == QLatin1String("noarch")) {
             abort(fail(Error::InvalidSetting,
                        QStringLiteral("The release also contains %1, which is not part of %2; set a package filter")
                            .arg(p.name, main.name)));
             return;
         }
-        packageNames << p.name;
+        skipped.prepend(p.name);
+        warnings.prepend(QStringLiteral("%1 is in the release but not part of %2; it was not installed").arg(p.name, main.name));
+        QFile::remove(job->files.at(i));
+        job->files.removeAt(i);
+        job->assetNames.removeAt(i);
+        packages.removeAt(i);
     }
+    for (const RpmInfo &p : packages)
+        if (p.name != main.name)
+            packageNames << p.name;
 
     for (const RpmInfo &p : packages) {
         const auto found = installedNow.value.constFind(p.name);
@@ -369,12 +413,12 @@ void AppInstaller::verifyAndInstall(std::shared_ptr<InstallJob> job)
     for (const QString &file : job->files)
         sha256s << Downloader::sha256OfFile(file);
 
-    auto install = [this, job, main, packageNames, abort, sha256s](QStringList warnings, const QString &verification) {
+    auto install = [this, job, main, packageNames, skipped, abort, sha256s](QStringList warnings, const QString &verification) {
         if (job->progress)
             job->progress(QStringLiteral("Installing %1").arg(main.nevra()), 0, -1);
 
         m_backend.installFiles(job->files, job->options,
-                               [this, job, main, packageNames, warnings, abort, sha256s, verification](const Error &error) {
+                               [this, job, main, packageNames, skipped, warnings, abort, sha256s, verification](const Error &error) {
             if (!error.ok()) {
                 abort(Result<InstallResult>::failure(error));
                 return;
@@ -396,9 +440,8 @@ void AppInstaller::verifyAndInstall(std::shared_ptr<InstallJob> job)
             result.app.receipt.tag = job->app.latestTag;
             result.app.receipt.evr = now.value.evr.toString();
             result.app.receipt.verification = verification;
-            result.app.receipt.assetNames.clear();
-            for (int i = 0; i < job->files.size(); ++i)
-                result.app.receipt.assetNames << job->app.latestAssets.at(i).name;
+            result.app.receipt.assetNames = job->assetNames;
+            result.app.receipt.skippedPackages = skipped;
             result.app.receipt.sha256s = sha256s;
             result.app.receipt.packageNames = packageNames;
             result.app.receipt.installedAt = QDateTime::currentDateTimeUtc();

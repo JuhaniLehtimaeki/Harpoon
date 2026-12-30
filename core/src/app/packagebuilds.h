@@ -42,4 +42,13 @@ struct BuildChoice
 // packageName: set to the package that has several builds.
 QList<BuildChoice> buildChoices(const QList<Asset> &assets, QString *packageName = nullptr);
 
+// The package filter after a choice, given the one in the settings: a choice
+// for one package must not undo the choice for another. (The arguments are
+// joined unchanged, so both stay valid patterns.)
+QString combinedBuildFilter(const QString &current, bool currentInvert, const BuildChoice &choice);
+
+// A filter stored by Harpoon 0.8.1 to 0.8.4 for builds told apart by folder,
+// as it is written now; any other filter unchanged.
+QString upgradedBuildFilter(const QString &filter);
+
 } // namespace Harpoon
