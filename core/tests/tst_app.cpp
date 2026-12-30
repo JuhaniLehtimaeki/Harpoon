@@ -127,6 +127,42 @@ private slots:
         QVERIFY(Harpoon::buildChoices(assetsOf({files.first()})).isEmpty());
     }
 
+    void buildChoicesByFolderCoverDevBuilds()
+    {
+        // Forum: Whisperfish's nightly folders carry the variant in the middle
+        // ("0.6.0-dev-harbour.b6331.07a5b711"), its releases at the end.
+        auto assetsIn = [](const QStringList &folders) {
+            QList<Asset> out;
+            for (const QString &folder : folders) {
+                Asset a;
+                a.name = QStringLiteral("harbour-w-0.6.0-1.aarch64.rpm");
+                a.url = QStringLiteral("https://gitlab.com/api/v4/projects/w%2Fw/packages/generic/harbour-w/") + folder
+                        + QLatin1Char('/') + a.name;
+                out << a;
+            }
+            return out;
+        };
+        const QList<Asset> releases = assetsIn({"0.6.0-beta.46", "0.6.0-beta.46-harbour"});
+        const QList<Asset> nightlies = assetsIn({"0.6.0-dev.b6331.07a5b711", "0.6.0-dev-harbour.b6331.07a5b711"});
+        DeviceInfo device;
+        device.arch = QStringLiteral("aarch64");
+        for (const QList<Asset> &chosenOn : {releases, nightlies}) {
+            const QList<BuildChoice> choices = Harpoon::buildChoices(chosenOn);
+            QCOMPARE(choices.size(), 2);
+            for (int i = 0; i < choices.size(); ++i) {
+                QVariantMap values{{QString::fromLatin1(Keys::assetFilterRegEx), choices.at(i).filter}};
+                if (choices.at(i).invert)
+                    values.insert(QString::fromLatin1(Keys::invertAssetFilter), true);
+                for (const QList<Asset> &release : {releases, nightlies}) {
+                    const auto kept = filterAssets(release, AppSettings(values), device);
+                    QVERIFY(kept.ok());
+                    QCOMPARE(kept.value.size(), 1);
+                    QCOMPARE(kept.value.first().url, release.at(i).url);
+                }
+            }
+        }
+    }
+
     void buildChoicesKeepTheOtherPackages()
     {
         // Issue #2: the CLI and the GUI of a release each come in two builds,

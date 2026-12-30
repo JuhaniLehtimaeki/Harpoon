@@ -313,10 +313,14 @@ void AppInstaller::verifyAndInstall(std::shared_ptr<InstallJob> job)
     // (rawfish-ir-cli in RAWfish). A release must not be able to replace an
     // unrelated package, such as a system one, alongside the app.
     QStringList packageNames{main.name};
+    // Parts are often named without the store prefix of the app
+    // (inari-blue-notifier-settings for harbour-inari-blue-notifier).
+    const QString base = main.name.startsWith(QLatin1String("harbour-")) ? main.name.mid(8) : main.name;
     for (const RpmInfo &p : packages) {
         if (p.name == main.name)
             continue;
-        const bool namedAfterApp = p.name.startsWith(main.name + QLatin1Char('-'));
+        const bool namedAfterApp = p.name.startsWith(main.name + QLatin1Char('-'))
+                                   || p.name.startsWith(base + QLatin1Char('-'));
         const bool namedAfterRepo = !repoName.isEmpty()
                                     && p.name.startsWith(repoName + QLatin1Char('-'), Qt::CaseInsensitive);
         // Or be one the app requires and the release ships (harbour-steps

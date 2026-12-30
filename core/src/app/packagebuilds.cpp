@@ -29,17 +29,18 @@ QSet<QString> wordsOf(const QString &fileName)
     return words;
 }
 
-// endsSegment: the words end a folder name of a URL ("…-beta.46-harbour/"),
-// not a file name.
-QString wordsPattern(QStringList words, bool endsSegment = false)
+// inFolder: the words are in the last folder of a URL ("…-beta.46-harbour/",
+// "…-dev-harbour.b6331.07a5b711/"), not in a file name.
+QString wordsPattern(QStringList words, bool inFolder = false)
 {
     words.sort();
     QStringList escaped;
     for (const QString &w : words)
         escaped << QRegularExpression::escape(w);
     // Whole words only: "store" must not match "restore".
-    return QStringLiteral("(?i)[-_.+~](%1)%2").arg(escaped.join(QLatin1Char('|')),
-                                                    endsSegment ? QStringLiteral("(/|$)") : QStringLiteral("([-_.+~]|$)"));
+    return QStringLiteral("(?i)[-_.+~](%1)%2")
+        .arg(escaped.join(QLatin1Char('|')), inFolder ? QStringLiteral("([-_.+~][^/]*)?/[^/]*$")
+                                                      : QStringLiteral("([-_.+~]|$)"));
 }
 
 // The folder a file is in, last part of its URL's path before the file name.

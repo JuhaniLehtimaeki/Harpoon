@@ -245,6 +245,10 @@ private slots:
                       m_factory.build(QStringLiteral("tool-cli-only"), QStringLiteral("2.0"), QStringLiteral("1"),
                                       QStringLiteral("aarch64"), QStringLiteral("chum"), 0, {}, {},
                                       {"Conflicts: tool"}));
+        // Forum: a settings package named without the app's "harbour-" prefix.
+        m_rpms.insert(QStringLiteral("harbour-tool-2.0-aarch64"),
+                      m_factory.build(QStringLiteral("harbour-tool"), QStringLiteral("2.0"), QStringLiteral("1"),
+                                      QStringLiteral("aarch64")));
         for (const QString &p : m_rpms)
             QVERIFY(!p.isEmpty());
         m_device.arch = QStringLiteral("aarch64");
@@ -402,6 +406,17 @@ private slots:
         QCOMPARE(chosen.latestAssets.size(), 1);
         const auto ok = install(chosen);
         QVERIFY2(ok.ok(), qPrintable(ok.error.message));
+    }
+
+    void partsNamedWithoutTheHarbourPrefixBelongToTheApp()
+    {
+        serveRelease(QStringLiteral("v2.0"),
+                     {QStringLiteral("harbour-tool-2.0-aarch64"), QStringLiteral("tool-data-2.0-noarch")});
+        const App app = checkedApp();
+        QCOMPARE(app.latestAssets.size(), 2);
+        const auto r = install(app);
+        QVERIFY2(r.ok(), qPrintable(r.error.message));
+        QCOMPARE(r.value.app.receipt.packageNames, (QStringList{"harbour-tool", "tool-data"}));
     }
 
     void requiredCompanionInstallsWithTheApp()
