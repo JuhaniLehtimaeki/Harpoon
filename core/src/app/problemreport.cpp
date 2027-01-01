@@ -1,5 +1,6 @@
 #include "app/problemreport.h"
 
+#include <QRegularExpression>
 #include <QStringList>
 
 namespace Harpoon {
@@ -46,9 +47,20 @@ Error::Kind errorKindFromName(const QString &name)
     return Error::Install;
 }
 
-bool isAppPackageProblem(Error::Kind kind)
+QString missingDependency(const Error &error)
 {
-    switch (kind) {
+    // libzypp's wording, through PackageKit. Quoted or not.
+    static const QRegularExpression pattern(QStringLiteral("\\bnothing provides (?:'([^'\\n]+)'|([^'\\n]+?) needed by )"));
+    const auto m = pattern.match(error.message);
+    return m.hasMatch() ? (m.captured(1) + m.captured(2)).trimmed() : QString();
+}
+
+bool isAppPackageProblem(const Error &error)
+{
+    // The app's developer knows where what it needs comes from.
+    if (!missingDependency(error).isEmpty())
+        return true;
+    switch (error.kind) {
     case Error::Checksum:
     case Error::Verification:
     case Error::Package:

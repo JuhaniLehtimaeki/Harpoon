@@ -466,10 +466,20 @@ private slots:
         QVERIFY(model->data(model->index(model->indexOf(id)), AppListModel::InstallFailedRole).toBool());
         QVERIFY(m_controller->appDetails(id).value(QStringLiteral("installProblem")).toMap().contains(QStringLiteral("report")));
 
+        // A dependency no repository has (#26): named, and one for the app's
+        // developer.
+        m_backend->failNext = Error::make(Error::Install, QStringLiteral("PackageKit error 13: nothing provides 'flatpak >= 1.2' "
+                                                                         "needed by the to be installed harbour-tool-1.1-1.aarch64"));
+        m_controller->install(id);
+        QTRY_COMPARE_WITH_TIMEOUT(failed.count(), 2, 10000);
+        const QVariantMap missing = m_controller->installProblem(id);
+        QVERIFY(missing.value(QStringLiteral("advice")).toString().startsWith(QLatin1String("The app needs flatpak >= 1.2,")));
+        QVERIFY(missing.value(QStringLiteral("appProblem")).toBool());
+
         // Installed after all: the report goes away.
         QSignalSpy idChanged(m_controller.get(), &HarpoonController::appIdChanged);
         m_controller->install(id);
-        QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 3, 10000);
+        QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 4, 10000);
         QVERIFY2(finished.last().at(1).toBool(), qPrintable(finished.last().at(2).toString()));
         QVERIFY(m_controller->installProblem(QStringLiteral("harbour-tool")).isEmpty());
         QVERIFY(!model->data(model->index(model->indexOf(QStringLiteral("harbour-tool"))),

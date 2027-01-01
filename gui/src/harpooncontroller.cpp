@@ -705,6 +705,11 @@ QVariantMap HarpoonController::installProblem(const QString &id) const
 
 QString HarpoonController::problemAdvice(const Error &error) const
 {
+    const QString missing = missingDependency(error);
+    if (!missing.isEmpty())
+        return tr("The app needs %1, which is not installed and which none of this phone's software repositories "
+                  "offer. The app's instructions may say where to get it; if not, ask the app's developer. It may "
+                  "also need a newer SailfishOS.").arg(missing);
     switch (error.kind) {
     case Error::Network:
     case Error::Http:
@@ -751,7 +756,7 @@ QVariantMap HarpoonController::problemToVariant(const InstallProblem &problem) c
         {QStringLiteral("message"), problem.error.message},
         {QStringLiteral("kind"), errorKindName(problem.error.kind)},
         {QStringLiteral("advice"), problemAdvice(problem.error)},
-        {QStringLiteral("appProblem"), isAppPackageProblem(problem.error.kind)},
+        {QStringLiteral("appProblem"), isAppPackageProblem(problem.error)},
         {QStringLiteral("title"), title},
         {QStringLiteral("report"), report},
         {QStringLiteral("issueUrl"), newIssueUrl(kHarpoonRepository, title, report).toString(QUrl::FullyEncoded)},

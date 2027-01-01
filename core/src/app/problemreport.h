@@ -27,9 +27,14 @@ QString errorKindName(Error::Kind kind);
 // The reverse; Error::Install for a name it does not know.
 Error::Kind errorKindFromName(const QString &name);
 
+// What the package manager says nothing provides, from an install error:
+// "nothing provides 'flatpak' needed by ..." -> "flatpak", or with a version,
+// "name >= 2.0.0". Empty for other errors.
+QString missingDependency(const Error &error);
+
 // Whether the error most likely lies in the app's release or package rather
 // than in Harpoon, the network or the phone: its developer can fix it.
-bool isAppPackageProblem(Error::Kind kind);
+bool isAppPackageProblem(const Error &error);
 
 // "Update" when a version is installed, else "Install".
 QString installAction(const InstallProblem &problem);

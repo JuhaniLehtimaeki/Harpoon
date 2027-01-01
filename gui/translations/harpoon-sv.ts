@@ -1035,7 +1035,7 @@
     <name>Harpoon::HarpoonController</name>
     <message>
         <location filename="../src/harpooncontroller.cpp" line="326"/>
-        <location filename="../src/harpooncontroller.cpp" line="916"/>
+        <location filename="../src/harpooncontroller.cpp" line="921"/>
         <source>The app was changed in the background; try again.</source>
         <translation>Appen ändrades i bakgrunden. Försök igen!</translation>
     </message>
@@ -1056,13 +1056,13 @@
     </message>
     <message>
         <location filename="../src/harpooncontroller.cpp" line="546"/>
-        <location filename="../src/harpooncontroller.cpp" line="897"/>
+        <location filename="../src/harpooncontroller.cpp" line="902"/>
         <source>Checking</source>
         <translation>Kollar</translation>
     </message>
     <message>
         <location filename="../src/harpooncontroller.cpp" line="595"/>
-        <location filename="../src/harpooncontroller.cpp" line="792"/>
+        <location filename="../src/harpooncontroller.cpp" line="797"/>
         <source>%1 is busy: %2</source>
         <translation>%1 är upptagen: %2</translation>
     </message>
@@ -1088,87 +1088,92 @@
         <translation>Detta paket bevakas även som ”%1”. Ta bort det ena av de två.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="713"/>
+        <location filename="../src/harpooncontroller.cpp" line="710"/>
+        <source>The app needs %1, which is not installed and which none of this phone&apos;s software repositories offer. The app&apos;s instructions may say where to get it; if not, ask the app&apos;s developer. It may also need a newer SailfishOS.</source>
+        <translation>Appen behöver %1, som inte är installerat och inte finns i något av telefonens programförråd. Appens instruktioner kan berätta var det finns. Annars får du fråga appens utvecklare. Appen kan också behöva en nyare version av SailfishOS.</translation>
+    </message>
+    <message>
+        <location filename="../src/harpooncontroller.cpp" line="718"/>
         <source>The package could not be downloaded. Check the connection and try again.</source>
         <translation>Det gick inte att ladda ner paketet. Kolla anslutningen och försök igen.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="715"/>
+        <location filename="../src/harpooncontroller.cpp" line="720"/>
         <source>The downloaded package does not match the checksum its developer published. Try again; if it happens again, tell the app&apos;s developer.</source>
         <translation>Det nedladdade paketet stämmer inte överens med den kontrollsumma som utvecklaren har publicerat. Försök igen! Meddela appens utvecklare, om problemet uppstår igen.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="718"/>
+        <location filename="../src/harpooncontroller.cpp" line="723"/>
         <source>Harpoon could not confirm who built this package, and the app&apos;s settings refuse packages that are not verified. Tell the app&apos;s developer, or change Check build provenance in the app&apos;s settings.</source>
         <translation>Harpoon kunde inte bekräfta vem som har skapat det här paketet, och appens inställningar avvisar paket som inte är verifierade. Meddela appens utvecklare eller ändra inställningen ”Kolla utgåvans härkomst” i appens inställningar.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="721"/>
+        <location filename="../src/harpooncontroller.cpp" line="726"/>
         <source>The release&apos;s package has a different name from the installed one. If the app was renamed, turn on Allow a different package name in the app&apos;s advanced settings and try again; otherwise tell the app&apos;s developer.</source>
         <translation>Paketet för den nya versionen har ett annat namn än det installerade. Om appen har bytt namn ska du aktivera alternativet ”Tillåt ett annat paketnamn” i appens avancerade inställningar och försöka igen, annars ska du meddela appens utvecklare.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="727"/>
+        <location filename="../src/harpooncontroller.cpp" line="732"/>
         <source>The release&apos;s package does not fit this phone or could not be read. This is most likely for the app&apos;s developer to fix: send them the report below.</source>
         <translation>Appens paket passar inte den här telefonen eller kunde inte läsas. Detta är troligtvis något som appens utvecklare måste åtgärda. Skicka rapporten nedan till dem.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="730"/>
+        <location filename="../src/harpooncontroller.cpp" line="735"/>
         <source>The system did not let Harpoon install the package. Check that Settings &gt; Untrusted software allows installing it, then try again.</source>
         <translation>Systemet tillät inte Harpoon att installera paketet. Kolla så att alternativet ”Inställningar &gt; Ej betrodda program” tillåter installation av paketet och försök sedan igen.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="733"/>
+        <location filename="../src/harpooncontroller.cpp" line="738"/>
         <source>Another installation was running. Wait for it to finish and try again.</source>
         <translation>En annan installation pågick. Vänta tills den är klar och försök igen.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="736"/>
+        <location filename="../src/harpooncontroller.cpp" line="741"/>
         <source>The package&apos;s version does not fit the installed one. Try Reinstall on the app&apos;s page.</source>
         <translation>Paketets version stämmer inte överens med den installerade versionen. Försök att installera om på appens sida.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="738"/>
+        <location filename="../src/harpooncontroller.cpp" line="743"/>
         <source>The package manager did not install the package. The report below says why; if it does not help, send it to Harpoon&apos;s maintainer.</source>
         <translation>Pakethanteraren installerade inte paketet. I rapporten nedan förklaras varför. Om det inte hjälper dig, skicka den till Harpoons ansvarige.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="768"/>
+        <location filename="../src/harpooncontroller.cpp" line="773"/>
         <source>Downloading %1</source>
         <translation>Laddar ner %1</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="770"/>
+        <location filename="../src/harpooncontroller.cpp" line="775"/>
         <source>Verifying %1</source>
         <translation>Verifierar %1</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="772"/>
+        <location filename="../src/harpooncontroller.cpp" line="777"/>
         <source>Installing %1</source>
         <translation>Installerar %1</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="774"/>
+        <location filename="../src/harpooncontroller.cpp" line="779"/>
         <source>Checking packages</source>
         <translation>Kollar paket</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="797"/>
+        <location filename="../src/harpooncontroller.cpp" line="802"/>
         <source>Uninstalling</source>
         <translation>Avinstallerar</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="807"/>
+        <location filename="../src/harpooncontroller.cpp" line="812"/>
         <source>Uninstalled %1</source>
         <translation>Avinstallerade %1</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="887"/>
+        <location filename="../src/harpooncontroller.cpp" line="892"/>
         <source>The app is busy; try again.</source>
         <translation>Appen är upptagen, försök igen.</translation>
     </message>
     <message>
-        <location filename="../src/harpooncontroller.cpp" line="1058"/>
+        <location filename="../src/harpooncontroller.cpp" line="1063"/>
         <source>Cannot read %1: %2</source>
         <translation>Kan inte läsa %1: %2</translation>
     </message>

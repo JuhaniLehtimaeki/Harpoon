@@ -270,6 +270,32 @@ private slots:
         QCOMPARE(app.latestAssets.at(1).name, QStringLiteral("c-1-1.aarch64-x.rpm"));
     }
 
+    void missingDependencies_data()
+    {
+        QTest::addColumn<QString>("message");
+        QTest::addColumn<QString>("missing");
+        // As reported in issues #17 and #26.
+        QTest::newRow("name") << "PackageKit error 13: nothing provides 'flatpak' needed by the to be installed firefox-sailfish-0.2.3-1.aarch64"
+                              << "flatpak";
+        QTest::newRow("version") << "PackageKit error 13: nothing provides 'embedlite-components-qt5-next153 >= 2.0.0' needed by the to be "
+                                    "installed harbour-webnest-0.3.0-0.2.2611300219.aarch64"
+                                 << "embedlite-components-qt5-next153 >= 2.0.0";
+        QTest::newRow("unquoted") << "nothing provides libfoo.so.1()(64bit) needed by harbour-x-1-1.aarch64" << "libfoo.so.1()(64bit)";
+        QTest::newRow("conflict") << "PackageKit error 13: a-1 conflicts with 'b' provided by b-1" << "";
+        QTest::newRow("cut off") << "nothing provides " << "";
+        QTest::newRow("empty") << "" << "";
+    }
+
+    void missingDependencies()
+    {
+        QFETCH(QString, message);
+        QFETCH(QString, missing);
+        const Error error = Error::make(Error::Install, message);
+        QCOMPARE(missingDependency(error), missing);
+        // For the app's developer to answer, not for Harpoon's.
+        QCOMPARE(isAppPackageProblem(error), !missing.isEmpty());
+    }
+
     void combinedFilters()
     {
         BuildChoice words;
@@ -451,8 +477,8 @@ private slots:
 
         QCOMPARE(installAction(p), QStringLiteral("Update"));
         QCOMPARE(installProblemTitle(p), QStringLiteral("Update of harbour-thing failed: WrongArch"));
-        QVERIFY(isAppPackageProblem(p.error.kind));
-        QVERIFY(!isAppPackageProblem(Error::Network));
+        QVERIFY(isAppPackageProblem(p.error));
+        QVERIFY(!isAppPackageProblem(Error::make(Error::Network, QStringLiteral("timed out"))));
         const QString report = Harpoon::installProblemReport(p);
         for (const char *line : {"failed at \"Installing harbour-thing-1.2-1.aarch64.rpm\".",
                                  "harbour-thing is built for armv7hl, this device is aarch64",
